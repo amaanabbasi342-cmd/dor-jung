@@ -1,9 +1,7 @@
-// Paste your Firebase web config here (see README). Leave as null to play offline with bots only.
-window.DORJUNG_CONFIG = { firebase: null };
-/* Example:
 window.DORJUNG_CONFIG = { firebase: {
-  apiKey: "AIza...", authDomain: "your-app.firebaseapp.com",
-  databaseURL: "https://your-app-default-rtdb.firebaseio.com",
-  projectId: "your-app", appId: "1:123:web:abc"
+  apiKey: "AIzaSyBA74f7apPVfZgSAHP_cyFFWwzfmdcWH98",
+  authDomain: "dor-jung.firebaseapp.com",
+  databaseURL: "https://dor-jung-default-rtdb.firebaseio.com",
+  projectId: "dor-jung",
+  appId: "1:258956016283:web:ed1c57b80cfeafae91a43e"
 }};
-*/
