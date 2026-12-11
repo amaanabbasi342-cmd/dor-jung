@@ -1,0 +1,1676 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}</style></head><body><title>Dor Jung</title>
+<meta name="claude:search" content="Dor Jung, an online multiplayer kite fighting game. First-person rooftop view with your hands on the dor and a charkhi: Udao, tunka, steer, Khainch and Dheel. Realistic pecha with lines that wear through, looting, online rooms with codes and quick match, match modes (timed and first-to cuts), five skies (Basant day, night, monsoon, fog, Karachi seaside), a kite and flier maker, bots and synthesized sound.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: full-screen canvas sky; slim HUD row on top; touch pads in the bottom corners; menus are cards over the live sky. Game art changes with the chosen sky; UI chrome stays one warm theme. */
+:root{
+  --ink:#2B1A12; --paper:#FFF8E8; --saffron:#F59E0B; --brick:#9A4A2E; --sky:#8FD0EA; --leaf:#1F7A5A; --muted:#5C4033;
+  --hud:rgba(43,26,18,.8); --hud-fg:#FFF8E8;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-block:7px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));background:var(--ink);color:var(--hud-fg);--claude-color:var(--hud-fg);--claude-background:rgba(255,248,232,.12);--claude-radius:10px;--claude-height:32px;--claude-font-family:var(--body);z-index:4}
+.brand{font-family:var(--display);font-weight:800;font-size:22px;line-height:1;margin-right:4px;color:var(--saffron)}
+.stat{display:flex;align-items:center;gap:6px;background:rgba(255,248,232,.1);padding:5px 9px;border-radius:9px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b{font-size:15px}
+.stat.pts{background:rgba(245,158,11,.22)}
+.stam-track{width:64px;height:8px;border-radius:4px;background:rgba(255,248,232,.18);overflow:hidden}
+.stam-fill{height:100%;width:100%;background:var(--saffron)}
+.status{font-size:12px;opacity:.85;margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#9CA3AF}
+.dot.on{background:#34D399}
+.iconbtn{background:rgba(255,248,232,.12);color:var(--hud-fg);border:0;border-radius:9px;height:32px;min-width:32px;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 13px var(--body);white-space:nowrap}
+.iconbtn.hot{background:var(--saffron);color:var(--ink)}
+.iconbtn:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+.stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.board{position:absolute;top:10px;right:max(10px, env(safe-area-inset-right, 0px));background:var(--hud);color:var(--hud-fg);border-radius:12px;padding:10px 12px;min-width:170px;font-size:13px;pointer-events:none}
+.board h4{margin:0 0 6px;font-family:var(--display);font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:10px}
+.board h4 small{font:500 11px var(--body);opacity:.7;align-self:center}
+.board ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.board li{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.board li i{width:10px;height:10px;border-radius:3px;flex:none}
+.board li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board li.me span{font-weight:700}
+.board li em{font-style:normal;opacity:.65;font-size:11px}
+.feed{position:absolute;left:max(10px, env(safe-area-inset-left, 0px));top:10px;display:grid;gap:4px;max-width:min(340px, 45%);pointer-events:none}
+.feed div{background:var(--hud);color:var(--hud-fg);padding:5px 10px;border-radius:8px;font-size:13px;animation:feedIn .3s ease-out}
+@keyframes feedIn{from{transform:translateY(6px)}to{transform:none}}
+.keys{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;display:flex;gap:6px;pointer-events:none;flex-wrap:wrap;justify-content:center;max-width:40%}
+.keys span{background:rgba(255,248,232,.88);color:var(--ink);font-size:12px;padding:3px 8px;border-radius:7px;font-weight:500;white-space:nowrap}
+.keys kbd{font:700 11px var(--body);background:var(--ink);color:var(--paper);border-radius:4px;padding:1px 5px;margin-right:4px}
+.banner{position:absolute;left:50%;top:18%;transform:translateX(-50%);text-align:center;pointer-events:none;width:min(90%,560px);z-index:1}
+.banner .big{font-family:var(--display);font-weight:800;font-size:clamp(44px,9vw,88px);line-height:1;color:var(--saffron);-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink)}
+.banner .small{margin-top:8px;display:inline-block;background:var(--hud);color:var(--hud-fg);padding:6px 12px;border-radius:9px;font-size:15px;font-weight:600}
+.banner.show .big{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.banner.lose .big{color:#FCA5A5}
+.banner.loot .big{color:#86EFAC}
+@keyframes pop{from{transform:scale(.4) rotate(-8deg)}to{transform:none}}
+/* touch pads */
+.pad{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom, 0px));display:flex;gap:10px;align-items:flex-end;z-index:1}
+.pad-l{left:max(12px, env(safe-area-inset-left, 0px))}
+.pad-r{right:max(12px, env(safe-area-inset-right, 0px));display:grid;grid-template-columns:auto auto;grid-template-areas:"dheel fly" "khainch fly";gap:8px}
+.pad button{font-family:var(--display);font-weight:800;color:var(--ink);border:2px solid var(--ink);cursor:pointer;touch-action:none;box-shadow:0 4px 0 var(--ink);transition:transform .06s, box-shadow .06s;-webkit-tap-highlight-color:transparent}
+.pad button.on{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pad button:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.steer{width:64px;height:64px;border-radius:50%;background:rgba(255,248,232,.92);font-size:26px;line-height:1}
+.act{min-width:92px;height:48px;border-radius:14px;font-size:17px;padding:0 12px;line-height:1}
+#b-dheel{grid-area:dheel;background:#BFE3EE}
+#b-khainch{grid-area:khainch;background:#FCA5A5}
+#b-fly{grid-area:fly;width:96px;height:104px;border-radius:50%;background:var(--saffron);font-size:22px;align-self:center;display:grid;place-items:center}
+#b-fly small{display:block;font:600 11px var(--body);opacity:.75;margin-top:-6px}
+/* menus */
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(43,26,18,.32);z-index:3;overflow:auto}
+.card{background:var(--paper);border-radius:20px;padding:22px 22px 18px;width:min(480px,100%);box-shadow:0 18px 50px -12px rgba(43,26,18,.55);border:2px solid var(--ink);box-sizing:border-box;position:relative}
+.card.wide{width:min(620px,100%)}
+.card h1{font-family:var(--display);font-weight:800;font-size:46px;line-height:1;margin:0;color:var(--brick)}
+.card h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1;margin:0 0 4px;color:var(--brick)}
+.card p{margin:6px 0 14px;color:var(--muted);font-size:15px;line-height:1.5}
+.lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:var(--muted)}
+.card input[type=text],.card select{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid #CDB89A;background:#FFFDF6;color:var(--ink);margin-bottom:14px}
+.card input:focus,.card select:focus{outline:2px solid var(--saffron);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.me-row{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.me-row canvas{position:static;width:58px;height:64px;flex:none;background:#FFFDF6;border:1.5px solid #CDB89A;border-radius:12px}
+.me-row input{margin:0!important}
+.me-row .grow{flex:1;min-width:0}
+.btn{font:700 15px var(--body);padding:10px 14px;border-radius:12px;border:2px solid var(--ink);background:#FFFDF6;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .08s, box-shadow .08s;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 3px 0 var(--ink)}
+.btn:focus-visible,.go:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.btn.sm{padding:7px 10px;font-size:13px}
+.go{width:100%;font-family:var(--display);font-weight:800;font-size:22px;padding:10px;border-radius:12px;border:2px solid var(--ink);background:var(--saffron);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .1s, box-shadow .1s}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.go.alt{background:#BFE3EE}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.join{display:flex;gap:8px;margin-bottom:6px}
+.join input{margin:0!important;text-transform:lowercase;letter-spacing:.12em;font-weight:600}
+.note{font-size:12.5px;color:#7A5A45;line-height:1.45;margin:8px 0 0;min-height:1em}
+.note.err{color:#B91C1C;font-weight:600}
+.sep{display:flex;align-items:center;gap:10px;margin:12px 0 10px;color:#9C8068;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.sep::before,.sep::after{content:"";flex:1;height:1.5px;background:#E2D3BC}
+details{margin-top:12px;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.how{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px;line-height:1.45}
+.how b{color:var(--ink)}
+.rotate{display:none;margin-top:8px;font-size:12px;color:var(--brick);text-align:center;font-weight:600}
+@media (orientation: portrait) and (max-width:700px){.rotate{display:block}}
+.x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:0;background:rgba(43,26,18,.08);color:var(--ink);font-size:20px;cursor:pointer}
+/* maker */
+.maker{display:grid;grid-template-columns:180px 1fr;gap:16px}
+.previews{display:grid;gap:8px;align-content:start}
+.previews canvas{position:static;width:100%;height:auto;aspect-ratio:9/10;background:linear-gradient(#9FD6EC,#FBE3A1);border:1.5px solid #CDB89A;border-radius:14px}
+.previews canvas+canvas{aspect-ratio:9/8;background:linear-gradient(#9FD6EC 0 70%,#B8694A 70%)}
+.swatches{gap:6px;margin-bottom:12px}
+.swatches button{width:26px;height:26px;border-radius:8px;border:2px solid rgba(43,26,18,.25);cursor:pointer;padding:0}
+.swatches button[aria-pressed="true"],.chips button[aria-pressed="true"],.designs button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.swatches button:focus-visible,.chips button:focus-visible,.designs button:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.chips{gap:6px;margin-bottom:12px}
+.chips button{border:2px solid #CDB89A;background:#FFFDF6;border-radius:10px;padding:6px 10px;cursor:pointer;font:600 13px var(--body);color:var(--ink)}
+.designs{gap:6px;margin-bottom:12px}
+.designs button{border:2px solid #CDB89A;background:#FFFDF6;border-radius:10px;padding:3px 5px 5px;cursor:pointer;display:grid;justify-items:center;gap:1px;font:600 11px var(--body);color:var(--ink)}
+.designs canvas{position:static;width:34px;height:38px}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{flex:1;font:700 14px var(--body);padding:8px;border-radius:10px;border:2px solid #CDB89A;background:#FFFDF6;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media (max-width:560px){.maker{grid-template-columns:1fr}.previews{grid-template-columns:1fr 1fr}}
+/* match + results */
+.rules{display:grid;gap:6px;margin-bottom:14px}
+.rules label{display:flex;gap:10px;align-items:center;padding:9px 12px;border:2px solid #E2D3BC;border-radius:12px;cursor:pointer;font-size:14px;background:#FFFDF6}
+.rules label:has(input:checked){border-color:var(--ink);background:#FFF1D0}
+.rules small{display:block;color:#7A5A45;font-size:12px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7A5A45;text-align:right;padding:6px 8px;border-bottom:1.5px solid #E2D3BC}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td{padding:7px 8px;text-align:right;border-bottom:1px solid #EFE3CF}
+tr.me td{font-weight:700;background:#FFF1D0}
+td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.code{font:800 34px var(--display);letter-spacing:.18em;text-align:center;background:#FFF1D0;border:2px dashed var(--saffron);border-radius:14px;padding:6px;margin:6px 0 12px;user-select:all;-webkit-user-select:all}
+.link{font-size:13px;word-break:break-all;background:#FFFDF6;border:1.5px solid #CDB89A;border-radius:10px;padding:8px 10px;margin-bottom:12px;user-select:all;-webkit-user-select:all}
+a.btn{text-decoration:none;display:inline-block;text-align:center}
+@media (max-width:760px){.board{display:none}.keys{display:none}.stat.opt{display:none}.brand{font-size:19px}.status{display:none}}
+@media (pointer: fine){.steer{width:52px;height:52px;font-size:20px}.act{height:42px;min-width:84px;font-size:15px}#b-fly{width:84px;height:92px;font-size:19px}}
+@media (pointer: coarse){.keys{display:none}}
+@media (prefers-reduced-motion: reduce){.banner.show .big,.feed div{animation:none}}
+</style>
+
+<claude-header class="bar">
+  <span class="brand">Dor Jung</span>
+  <span class="stat pts" title="Cut +3 (+streak) · Loot +2 · Lost −1">Points <b id="s-pts">0</b></span>
+  <span class="stat" title="Kites you cut">Cut <b id="s-cut">0</b></span>
+  <span class="stat opt" title="Times your kite was cut">Lost <b id="s-lost">0</b></span>
+  <span class="stat opt" title="Khainch uses it, rest refills it">Grip <span class="stam-track"><span class="stam-fill" id="stam"></span></span></span>
+  <span class="stat opt" title="Wind (hawa)">Hawa <b id="s-wind">→ 0</b></span>
+  <span class="stat opt" title="Thread let out">Dor <b id="s-dor">0 m</b></span>
+  <button class="iconbtn" id="matchBtn" type="button" hidden>Free fly</button>
+  <button class="iconbtn" id="roomBtn" type="button" hidden>Invite</button>
+  <button class="iconbtn" id="snd" type="button" aria-label="Sound on" title="Sound on/off">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path id="snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  </button>
+  <button class="iconbtn" id="leaveBtn" type="button" hidden>Leave</button>
+  <span class="status"><span class="dot" id="dot"></span><span id="status">Menu</span></span>
+</claude-header>
+
+<div class="stage" id="stage">
+  <canvas id="c"></canvas>
+  <div class="board" aria-label="Scoreboard"><h4><span id="boardTitle">Scoreboard</span> <small id="boardSub">points</small></h4><ol id="board"></ol></div>
+  <div class="feed" id="feed" aria-live="polite"></div>
+  <div class="keys" id="keys" hidden><span><kbd>↑</kbd>Udao · tap = Tunka</span><span><kbd>← →</kbd>Steer</span><span><kbd>↓</kbd>Khainch</span><span><kbd>Space</kbd>Dheel</span></div>
+  <div class="banner" id="banner" hidden><div class="big" id="b-big">BO KATA!</div><div class="small" id="b-small"></div></div>
+
+  <div class="pad pad-l" id="pad-l" hidden>
+    <button class="steer" id="b-left" type="button" aria-label="Steer left">◀</button>
+    <button class="steer" id="b-right" type="button" aria-label="Steer right">▶</button>
+  </div>
+  <div class="pad pad-r" id="pad-r" hidden>
+    <button class="act" id="b-dheel" type="button">Dheel</button>
+    <button class="act" id="b-khainch" type="button">Khainch</button>
+    <button id="b-fly" type="button"><span>Udao<small>tap: tunka</small></span></button>
+  </div>
+
+  <!-- home -->
+  <div class="overlay" id="home">
+    <form class="card" id="homeForm">
+      <h1>Dor Jung</h1>
+      <p>Stand on your rooftop with the dor in your hands. Fly your patang, hook other kites in a pecha and cut them loose.</p>
+      <span class="lbl">You and your kite</span>
+      <div class="me-row">
+        <canvas id="pv-mini" width="116" height="128" aria-hidden="true"></canvas>
+        <div class="grow">
+          <input type="text" id="name" maxlength="14" autocomplete="off" placeholder="Your name, e.g. Amaan" aria-label="Your name">
+          <button class="btn sm" type="button" id="openMaker" style="margin-top:8px">Customise kite &amp; flier</button>
+        </div>
+      </div>
+      <button class="go" type="button" id="btnJoinLink" hidden style="margin-bottom:10px">Join room</button>
+      <div class="grid2">
+        <button class="go" type="button" id="btnOnline">Play online</button>
+        <button class="go alt" type="button" id="btnCreate">Create room</button>
+      </div>
+      <div class="join">
+        <input type="text" id="code" maxlength="10" autocomplete="off" placeholder="Room code" aria-label="Room code">
+        <button class="btn" type="button" id="btnJoin">Join</button>
+      </div>
+      <div class="sep">or</div>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn" type="submit" id="btnPractice" style="flex:1">Practice with bots</button>
+        <select id="skySel" aria-label="Sky" style="flex:1;margin:0;width:auto"></select>
+      </div>
+      <div class="note" id="netNote"></div>
+      <div class="rotate">Turn your phone sideways for the best view.</div>
+      <details>
+        <summary>How to play</summary>
+        <ul class="how">
+          <li><b>Udao (fly):</b> hold to fly the kite forward along its nose. A quick <b>tap is a tunka</b>, a sharp jerk that makes it dart.</li>
+          <li><b>Steer:</b> turn the nose left or right. Let go and the kite settles nose-up and hovers.</li>
+          <li><b>Khainch:</b> pull the line in hard. Fast and strong, but it uses your grip.</li>
+          <li><b>Dheel:</b> let line out. The charkhi spins, the kite drifts with the wind and the line keeps moving.</li>
+          <li><b>Pecha:</b> crossed lines hook together. Only a <b>moving line cuts</b>. Dheel cuts best from <b>above</b>, khainch from <b>below</b>. Green ring: you are cutting. Red: you are being cut.</li>
+          <li><b>Lapetna:</b> catch a falling cut kite with your line to bring it home.</li>
+          <li><b>Points:</b> cut +3, plus +1 for each cut in a row (up to +3); loot +2; lose your kite −1.</li>
+          <li><b>Matches:</b> the room's host picks 3 or 5 minutes, or first to 5 or 10 cuts. Keys: <b>↑ ← → ↓ Space</b>.</li>
+        </ul>
+      </details>
+    </form>
+  </div>
+
+  <!-- kite & flier maker -->
+  <div class="overlay" id="makerDlg" hidden>
+    <div class="card wide" role="dialog" aria-modal="true" aria-labelledby="makerTitle">
+      <button class="x" type="button" id="makerX" aria-label="Close">×</button>
+      <h2 id="makerTitle">Kite maker</h2>
+      <div class="maker">
+        <div class="previews"><canvas id="pv-kite" width="360" height="400"></canvas><canvas id="pv-flier" width="360" height="320"></canvas></div>
+        <div>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" id="tabKite" aria-selected="true">Patang</button>
+            <button type="button" role="tab" id="tabFlier" aria-selected="false">Flier</button>
+          </div>
+          <div id="paneKite">
+            <span class="lbl">Design</span><div class="row designs" id="m-pt"></div>
+            <span class="lbl">Main colour</span><div class="row swatches" id="m-c1"></div>
+            <span class="lbl">Second colour</span><div class="row swatches" id="m-c2"></div>
+            <span class="lbl">Tail (dum)</span><div class="row swatches" id="m-tl"></div>
+          </div>
+          <div id="paneFlier" hidden>
+            <span class="lbl">Kurta</span><div class="row swatches" id="m-kc"></div>
+            <span class="lbl">Skin</span><div class="row swatches" id="m-sk"></div>
+            <span class="lbl">Head</span><div class="row chips" id="m-hat"></div>
+            <span class="lbl">Wrist</span><div class="row chips" id="m-wr"></div>
+          </div>
+          <button class="go" type="button" id="makerDone">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- match settings -->
+  <div class="overlay" id="matchDlg" hidden>
+    <form class="card" id="matchForm" role="dialog" aria-modal="true" aria-labelledby="matchTitle">
+      <button class="x" type="button" id="matchClose" aria-label="Close">×</button>
+      <h2 id="matchTitle">Match</h2>
+      <p id="matchInfo">Pick the rules for everyone in this room.</p>
+      <div class="rules" id="rules"></div>
+      <span class="lbl">Sky</span>
+      <select id="matchSky" aria-label="Sky"></select>
+      <label class="check"><input type="checkbox" id="matchBots" checked> Fill the sky with bots when fewer than 4 are flying</label>
+      <button class="go" type="submit" id="matchStart">Start</button>
+    </form>
+  </div>
+
+  <!-- share -->
+  <div class="overlay" id="shareDlg" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <button class="x" type="button" id="shareX" aria-label="Close">×</button>
+      <h2 id="shareTitle">Invite friends</h2>
+      <p id="shareText">Send this code to friends. They tap Join and enter it.</p>
+      <div class="code" id="shareCode">------</div>
+      <div class="link" id="shareLink" hidden></div>
+      <div class="grid2">
+        <a class="btn" id="shareWa" href="https://wa.me/" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button class="btn" type="button" id="shareCopy">Copy invite</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- results -->
+  <div class="overlay" id="resultsDlg" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+      <h2 id="resTitle">Match over</h2>
+      <p id="resWinner"></p>
+      <table><thead><tr><th>#</th><th>Flier</th><th>Cut</th><th>Lost</th><th>Points</th></tr></thead><tbody id="resBody"></tbody></table>
+      <div class="grid2">
+        <button class="go" type="button" id="resAgain">Play again</button>
+        <button class="go alt" type="button" id="resClose">Keep flying</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+"use strict";
+// ---------- constants ----------
+const W = 1600, H = 1000, ROOF = 880, MAXDOR = 1100, HAND_Y = ROOF - 30;
+const PAL = ["#E63946","#F77F00","#FACC15","#16A34A","#0F766E","#2A9D8F","#0EA5E9","#1D4ED8","#7B2CBF","#D6336C","#F472B6","#92400E","#111827","#FFF4D6"];
+const PAL_NAMES = ["Red","Orange","Yellow","Green","Teal","Sea green","Sky","Blue","Purple","Pink","Rose","Brown","Black","Cream"];
+const DESIGNS = ["Do-rangi","Chand","Patti","Dhaari","Gol sir","Tikkay","Aankh"];
+const SKINS = ["#EBC09A","#C98B5F","#A86F45","#6E4328"];
+const HATS = ["None","Topi","Cap","Pagri"], WRISTS = ["None","Kara","Watch"];
+const SKIES = {day:{n:"Basant day"}, night:{n:"Basant night"}, monsoon:{n:"Monsoon"}, fog:{n:"Winter fog"}, sea:{n:"Karachi seaside"}};
+const RULES = {
+  free:{n:"Free fly", s:"No clock. Fly, cut and loot as long as you like."},
+  time3:{n:"3-minute match", s:"Most points when the clock runs out wins.", dur:180000},
+  time5:{n:"5-minute match", s:"Most points when the clock runs out wins.", dur:300000},
+  first5:{n:"First to 5 cuts", s:"The first flier to cut 5 kites wins.", to:5},
+  first10:{n:"First to 10 cuts", s:"The first flier to cut 10 kites wins.", to:10}};
+const SLOTX = [800, 470, 1130, 250, 1350, 640, 960, 360, 1240, 560, 1040, 160];
+const BOT_NAMES = ["Shera","Babloo","Pinky","Guddu","Raja","Chintu","Sonu","Mithu"];
+const MODE_NAMES = ["Holding","Udao","KHAINCH!","Dheel"];
+const $ = id => document.getElementById(id);
+const cv = $("c");
+let ctx = cv.getContext("2d");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const IN_CLAUDE = !!(window.claude && window.claude.use);
+
+// ---------- helpers ----------
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const num = (v, d) => (typeof v === "number" && Number.isFinite(v)) ? v : d;
+const int = (v, d, a, b) => clamp(Math.floor(num(v, d)), a, b);
+const wrapA = a => { while (a > Math.PI) a -= 2*Math.PI; while (a < -Math.PI) a += 2*Math.PI; return a; };
+const cleanName = s => (typeof s === "string" ? s : "").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g,"").trim().slice(0,14) || "Kite";
+const cleanCode = s => (typeof s === "string" ? s : "").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,12);
+function rng(seed){ return () => { seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; }; }
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function shade(hex, amt){ const n = parseInt(hex.slice(1),16); const f = c => clamp(Math.round(c + amt*255), 0, 255); return `rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`; }
+const newCode = () => Array.from({length:6}, () => "abcdefghjkmnpqrstuvwxyz23456789"[Math.floor(Math.random()*31)]).join("");
+const fmtTime = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+
+// ---------- designs ----------
+const DEF_D = {c1:0, c2:13, tl:0, pt:0, kc:5, sk:1, hat:0, wr:1};
+const encD = d => [d.c1, d.c2, d.tl, d.pt, d.kc, d.sk, d.hat, d.wr];
+function decD(a){
+  if (!Array.isArray(a)) return {...DEF_D};
+  const P = PAL.length - 1;
+  return {c1:int(a[0],0,0,P), c2:int(a[1],13,0,P), tl:int(a[2],0,0,P), pt:int(a[3],0,0,DESIGNS.length-1), kc:int(a[4],5,0,P), sk:int(a[5],1,0,SKINS.length-1), hat:int(a[6],0,0,HATS.length-1), wr:int(a[7],0,0,WRISTS.length-1)};
+}
+const col = k => PAL[k.d.c1];
+
+// ---------- skies & wind ----------
+let localSky = "day", skyNow = "day", flash = 0, nextBolt = 0;
+function windAt(t, sky){
+  const base = (Math.sin(t/9000)*0.6 + Math.sin(t/3700)*0.4) * 38;
+  if (sky === "sea") return 20 + Math.sin(t/7000)*7;                                   // steady sea breeze
+  if (sky === "monsoon") return base*1.5 + Math.sin(t/1300)*Math.max(0, Math.sin(t/5100))*24; // gusts
+  if (sky === "fog") return base*0.6;
+  if (sky === "night") return base*0.9;
+  return base;
+}
+
+// ---------- view ----------
+let dpr = 1, cw = 0, ch = 0, view = {s:1, ox:0, oy:0}, roofLayer = null, roofSky = "", frontRoofs = [];
+function resize(){
+  const r = $("stage").getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cw = Math.max(1, r.width); ch = Math.max(1, r.height);
+  cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
+  const s = Math.min(cw/W, ch/H);
+  view.s = s; view.ox = (cw - W*s)/2; view.oy = ch - H*s;
+  buildRoofs(skyNow); handBox();
+}
+const toWorld = (px,py) => [(px - view.ox)/view.s, (py - view.oy)/view.s];
+
+const ROOF_STYLE = {
+  day:{far:"rgba(154,74,46,.28)", rows:["#B8694A","#7A3B26"], win:"rgba(255,226,160,.35)", winP:.45},
+  night:{far:"rgba(20,16,40,.55)", rows:["#3A2C46","#231A2E"], win:"rgba(255,206,110,.9)", winP:.55},
+  monsoon:{far:"rgba(70,70,80,.35)", rows:["#7E4B3A","#4E2A1E"], win:"rgba(255,226,160,.45)", winP:.4},
+  fog:{far:"rgba(150,140,135,.25)", rows:["#B49C8E","#8C7264"], win:"rgba(255,240,210,.4)", winP:.35},
+  sea:{far:"rgba(0,0,0,0)", rows:["#D9A066","#A8663E"], win:"rgba(255,240,200,.5)", winP:.4}};
+function buildRoofs(sky){
+  roofSky = sky;
+  roofLayer = document.createElement("canvas");
+  roofLayer.width = cv.width; roofLayer.height = cv.height;
+  const g = roofLayer.getContext("2d"), st = ROOF_STYLE[sky] || ROOF_STYLE.day;
+  g.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.ox,dpr*view.oy);
+  const left = -view.ox/view.s - 50, right = (cw - view.ox)/view.s + 50, bottom = (ch - view.oy)/view.s + 10;
+  if (sky === "sea"){
+    const sg = g.createLinearGradient(0, ROOF-160, 0, bottom);
+    sg.addColorStop(0, "#3C8DBC"); sg.addColorStop(1, "#1F5F86");
+    g.fillStyle = sg; g.fillRect(left, ROOF-160, right-left, bottom-ROOF+160);
+    g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(left, ROOF-161, right-left, 2);
+    // ship on the horizon
+    g.fillStyle = "rgba(40,50,70,.75)";
+    g.beginPath(); g.moveTo(980, ROOF-158); g.lineTo(1200, ROOF-158); g.lineTo(1185, ROOF-146); g.lineTo(995, ROOF-146); g.fill();
+    g.fillRect(1050, ROOF-176, 70, 18); g.fillRect(1070, ROOF-190, 12, 14); g.fillRect(1010, ROOF-172, 30, 14);
+    // lighthouse (Manora)
+    g.fillStyle = "#F4EDE1"; g.beginPath(); g.moveTo(1440, ROOF-150); g.lineTo(1452, ROOF-290); g.lineTo(1478, ROOF-290); g.lineTo(1490, ROOF-150); g.fill();
+    g.fillStyle = "#C0392B"; for (const y of [ROOF-180, ROOF-240]) g.fillRect(1446, y, 38, 14);
+    g.fillStyle = "#2B1A12"; g.fillRect(1448, ROOF-306, 34, 16); g.fillStyle = "#FDE68A"; g.fillRect(1454, ROOF-303, 22, 10);
+    g.fillStyle = "#3B2416"; g.fillRect(1380, ROOF-150, 200, 10);
+  } else {
+    g.fillStyle = st.far;
+    for (const mx of [260, 1330]){
+      g.fillRect(mx-9, ROOF-300, 18, 260);
+      g.beginPath(); g.moveTo(mx-14, ROOF-300); g.lineTo(mx, ROOF-340); g.lineTo(mx+14, ROOF-300); g.fill();
+      g.fillRect(mx-16, ROOF-230, 32, 8);
+    }
+    g.beginPath(); g.ellipse(800, ROOF-90, 120, 95, 0, Math.PI, 0); g.fill();
+    g.beginPath(); g.moveTo(800, ROOF-205); g.lineTo(793,ROOF-185); g.lineTo(807,ROOF-185); g.fill();
+    if (sky !== "night"){
+      const rk = rng(3);
+      for (let i = 0; i < 14; i++){ // distant kites over other mohallas
+        const x = left + rk()*(right-left), y = 120 + rk()*420, sz = 5 + rk()*5;
+        g.fillStyle = `hsla(${Math.floor(rk()*360)},55%,45%,${sky === "fog" ? .15 : .35})`;
+        g.beginPath(); g.moveTo(x, y-sz); g.lineTo(x+sz*.85, y); g.lineTo(x, y+sz); g.lineTo(x-sz*.85, y); g.fill();
+        g.strokeStyle = "rgba(43,26,18,.12)"; g.lineWidth = .6; g.beginPath(); g.moveTo(x, y+sz); g.lineTo(x + (rk()-.5)*200, ROOF-40); g.stroke();
+      }
+    }
+  }
+  const rows = sky === "sea" ? [{c:st.rows[1], top:ROOF-10, v:40, seed:19}] : [{c:st.rows[0], top:ROOF-70, v:60, seed:7}, {c:st.rows[1], top:ROOF-10, v:40, seed:19}];
+  frontRoofs = [];
+  rows.forEach((row, ri) => {
+    const r = rng(row.seed);
+    let x = Math.floor(left/90)*90 - 90;
+    while (x < right){
+      const w = 70 + r()*90, top = row.top - r()*row.v;
+      g.fillStyle = row.c; g.fillRect(x, top, w+1, bottom-top);
+      if (r() < .35) g.fillRect(x + w*.2, top-18, 26, 18);
+      if (r() < .5) for (let k = x+6; k < x+w-6; k += 14) g.fillRect(k, top-7, 6, 7);
+      g.fillStyle = st.win;
+      for (let wy = top + 20; wy < bottom - 20; wy += 34) for (let wx = x + 12; wx < x + w - 16; wx += 26) if (r() < st.winP) g.fillRect(wx, wy, 9, 13);
+      if (ri === rows.length - 1) frontRoofs.push([x, top, w]);
+      x += w;
+    }
+  });
+  if (sky === "sea"){ // palms
+    for (const px of [120, 690, 1530]){
+      g.strokeStyle = "#5B3A1E"; g.lineWidth = 9; g.lineCap = "round";
+      g.beginPath(); g.moveTo(px, ROOF+20); g.quadraticCurveTo(px+18, ROOF-80, px+6, ROOF-150); g.stroke();
+      g.strokeStyle = "#2F7D4A"; g.lineWidth = 7;
+      for (let i = 0; i < 7; i++){ const a = -Math.PI/2 + (i-3)*0.5; g.beginPath(); g.moveTo(px+6, ROOF-150); g.quadraticCurveTo(px+6 + Math.cos(a)*50, ROOF-150 + Math.sin(a)*50 - 10, px+6 + Math.cos(a)*80, ROOF-150 + Math.sin(a)*40 + 30); g.stroke(); }
+    }
+  }
+}
+
+// ---------- sky drawing ----------
+const clouds = Array.from({length:6}, (_,i) => ({x: i*300 + Math.random()*120, y: 90 + Math.random()*260, s: .7 + Math.random()*.8}));
+const birds = Array.from({length:5}, () => ({x: Math.random()*W, y: 200 + Math.random()*250, p: Math.random()*6, v: 40 + Math.random()*30}));
+const stars = (() => { const r = rng(11); return Array.from({length:90}, () => [r()*W*1.4 - W*.2, r()*620, .6 + r()*1.6, r()*6]); })();
+const drops = Array.from({length:160}, () => ({x: Math.random(), y: Math.random(), v: .7 + Math.random()*.6}));
+const SKY_GRAD = {
+  day:[["#5DB8E0",0],["#B9E2EF",.55],["#FBE3A1",.85],["#F7C97A",1]],
+  night:[["#070B22",0],["#16204A",.5],["#3A2D5C",.85],["#5A3A55",1]],
+  monsoon:[["#4F5D6B",0],["#7D8A96",.5],["#A9AAA2",.85],["#B8AE98",1]],
+  fog:[["#AEB8C0",0],["#D3D8DB",.5],["#E8E4DA",.85],["#EDE3D0",1]],
+  sea:[["#4AB0E6",0],["#A6DDF3",.55],["#FDE7B0",.85],["#FCD38C",1]]};
+const W2S = (x, y) => [view.ox + x*view.s, view.oy + y*view.s];
+function drawSky(dt, wind, sky, now){
+  const g = ctx.createLinearGradient(0,0,0,ch);
+  for (const [c, o] of SKY_GRAD[sky]) g.addColorStop(o, c);
+  ctx.fillStyle = g; ctx.fillRect(0,0,cw,ch);
+  if (sky === "night"){
+    for (const s of stars){ const [x,y] = W2S(s[0], s[1]); ctx.fillStyle = `rgba(255,250,230,${.45 + .4*Math.sin(now/700 + s[3])})`; ctx.fillRect(x, y, s[2], s[2]); }
+    const [mx, my] = W2S(1250, 200), r = 38*view.s;
+    const mg = ctx.createRadialGradient(mx,my,r*.8,mx,my,r*5); mg.addColorStop(0,"rgba(255,245,210,.35)"); mg.addColorStop(1,"rgba(255,245,210,0)");
+    ctx.fillStyle = mg; ctx.fillRect(0,0,cw,ch);
+    ctx.fillStyle = "#FFF5D6"; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "rgba(200,190,160,.35)"; ctx.beginPath(); ctx.arc(mx - r*.3, my - r*.2, r*.22, 0, Math.PI*2); ctx.arc(mx + r*.25, my + r*.3, r*.15, 0, Math.PI*2); ctx.fill();
+    // searchlights from rooftops
+    for (const [bx, sp, ph] of [[330, .00031, 0], [1290, .00023, 2]]){
+      const [x0, y0] = W2S(bx, ROOF-40), a = -Math.PI/2 + Math.sin(now*sp + ph)*0.55, L = 1100*view.s, wdt = 0.07;
+      const bg = ctx.createLinearGradient(x0, y0, x0 + Math.cos(a)*L, y0 + Math.sin(a)*L);
+      bg.addColorStop(0, "rgba(255,250,215,.22)"); bg.addColorStop(1, "rgba(255,250,215,0)");
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.cos(a-wdt)*L, y0 + Math.sin(a-wdt)*L); ctx.lineTo(x0 + Math.cos(a+wdt)*L, y0 + Math.sin(a+wdt)*L); ctx.fill();
+    }
+  } else if (sky !== "monsoon"){
+    const [sx, sy] = W2S(1240, sky === "sea" ? 330 : 250);
+    const sg = ctx.createRadialGradient(sx,sy,0,sx,sy,260*view.s);
+    const a = sky === "fog" ? .5 : 1;
+    sg.addColorStop(0,`rgba(255,244,200,${.95*a})`); sg.addColorStop(.25,`rgba(255,226,140,${.55*a})`); sg.addColorStop(1,"rgba(255,226,140,0)");
+    ctx.fillStyle = sg; ctx.fillRect(0,0,cw,ch);
+  }
+  const cc = {day:"rgba(255,255,255,.85)", night:"rgba(60,70,110,.45)", monsoon:"rgba(70,78,90,.8)", fog:"rgba(255,255,255,.55)", sea:"rgba(255,255,255,.9)"}[sky];
+  ctx.fillStyle = cc;
+  for (const c of clouds){
+    if (!reduceMotion) c.x += (8 + wind*.3)*dt*c.s;
+    if (c.x > W + 300) c.x = -300; if (c.x < -300) c.x = W + 300;
+    const [x, y] = W2S(c.x, c.y), k = view.s*c.s*(sky === "monsoon" ? 1.6 : 1);
+    ctx.beginPath();
+    for (const [ex, ey, rx, ry] of [[0,0,70,22],[40,-14,45,24],[-38,-6,38,18]]){ ctx.moveTo(x + (ex+rx)*k, y + ey*k); ctx.ellipse(x + ex*k, y + ey*k, rx*k, ry*k, 0, 0, Math.PI*2); }
+    ctx.fill();
+  }
+  if (sky !== "night" && sky !== "monsoon"){
+    ctx.strokeStyle = sky === "sea" ? "rgba(255,255,255,.9)" : "rgba(43,26,18,.5)"; ctx.lineWidth = 1.4;
+    for (const b of birds){
+      if (!reduceMotion){ b.x += b.v*dt; b.p += dt*8; }
+      if (b.x > W + 40) b.x = -40;
+      const [x, y] = W2S(b.x, b.y + Math.sin(b.x/90)*20), f = Math.sin(b.p)*4*view.s + 2*view.s, w = 7*view.s;
+      ctx.beginPath(); ctx.moveTo(x - w, y - f); ctx.quadraticCurveTo(x - w*.4, y - f*.2, x, y); ctx.quadraticCurveTo(x + w*.4, y - f*.2, x + w, y - f); ctx.stroke();
+    }
+  }
+}
+// world-space touches drawn over the rooftops
+function drawLights(now){
+  if (skyNow === "night"){
+    frontRoofs.forEach(([x, top, w], i) => {
+      if (i % 2) return;
+      ctx.strokeStyle = "rgba(30,20,10,.6)"; ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.moveTo(x+4, top-10); ctx.quadraticCurveTo(x + w/2, top + 4, x + w - 4, top - 10); ctx.stroke();
+      for (let t = .08; t < 1; t += .14){
+        const u = 1 - t, bx = u*u*(x+4) + 2*u*t*(x+w/2) + t*t*(x+w-4), by = u*u*(top-10) + 2*u*t*(top+4) + t*t*(top-10);
+        const hue = [45, 0, 120, 200, 300][Math.floor(t*7 + i) % 5], on = .55 + .45*Math.sin(now/300 + t*9 + i);
+        ctx.fillStyle = `hsla(${hue},95%,65%,${on})`; ctx.beginPath(); ctx.arc(bx, by, 2.6, 0, Math.PI*2); ctx.fill();
+      }
+    });
+  } else if (skyNow === "sea"){
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 6; i++){
+      const y = ROOF - 150 + i*18, off = (now/40*(1 + i*.2)) % 120;
+      ctx.beginPath();
+      for (let x = -120 - off; x < W + 120; x += 120){ ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 30, y - 3, x + 60, y); }
+      ctx.stroke();
+    }
+  }
+}
+// screen-space weather over everything in the sky
+function drawWeather(dt, now, wind){
+  if (skyNow === "monsoon"){
+    ctx.strokeStyle = "rgba(210,225,240,.55)"; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    const slant = wind*0.004;
+    for (const d of drops){
+      if (!reduceMotion){ d.y += d.v*dt*1.6; d.x += slant*dt*1.6; }
+      if (d.y > 1){ d.y -= 1; d.x = Math.random(); }
+      if (d.x > 1) d.x -= 1; if (d.x < 0) d.x += 1;
+      const x = d.x*cw, y = d.y*ch;
+      ctx.moveTo(x, y); ctx.lineTo(x - slant*40, y - 18);
+    }
+    ctx.stroke();
+    if (now > nextBolt){ nextBolt = now + 6000 + Math.random()*12000; if (!reduceMotion){ flash = 1; setTimeout(() => sfx.thunder(), 400 + Math.random()*900); } }
+    if (flash > 0){ ctx.fillStyle = `rgba(240,245,255,${flash*.55})`; ctx.fillRect(0,0,cw,ch); flash = Math.max(0, flash - dt*3.5); }
+  } else if (skyNow === "fog"){
+    for (const [wy, a, sp] of [[300, .38, 9], [540, .45, 6], [760, .5, 4]]){
+      const [, y] = W2S(0, wy), h = 150*view.s;
+      const fg = ctx.createLinearGradient(0, y - h, 0, y + h);
+      const al = a*(0.8 + 0.2*Math.sin(now/(sp*900)));
+      fg.addColorStop(0, "rgba(240,242,244,0)"); fg.addColorStop(.5, `rgba(240,242,244,${al})`); fg.addColorStop(1, "rgba(240,242,244,0)");
+      ctx.fillStyle = fg; ctx.fillRect(0, y - h, cw, h*2);
+    }
+  }
+}
+
+// ---------- entities ----------
+function makeKite(o){
+  return Object.assign({id:"", name:"Kite", d:{...DEF_D}, ox:800, oy:HAND_Y, x:800, y:ROOF-300, vx:0, vy:0, md:0, pull:false, speed:0, ts:0, tsBoost:0,
+    stamina:1, st:"f", fallT:99, ang:0, h:0, th:0, L:300, flut:Math.random()*10, payout:0, sc:0, ls:0, pts:0, cn:0, streak:0, cutBy:"",
+    local:false, bot:false, remote:false, respawnAt:0, tx:800, ty:400, grace:0, looted:false}, o);
+}
+const me = makeKite({id:"me", local:true, isMe:true});
+let playing = false, bots = [];
+const remotes = new Map();
+const myId = () => net ? net.id : "me";
+
+function makeBot(i){
+  const used = new Set([me.d.c1, ...bots.map(b => b.d.c1), ...[...remotes.values()].map(r => r.d.c1)]);
+  const choices = [0,1,3,7,8,9,5,11,2,6].filter(c => !used.has(c));
+  const c1 = choices.length ? choices[Math.floor(Math.random()*Math.min(4, choices.length))] : Math.floor(Math.random()*13);
+  const usedNames = new Set(bots.map(b => b.name));
+  const name = BOT_NAMES.filter(n => !usedNames.has(n))[Math.floor(Math.random()*3)] || "Bot";
+  const b = makeKite({id: myId() + ":b" + i, name, local:true, bot:true, skill:.45 + Math.random()*.4, think:0, act:0, inp:{},
+    d:{c1, c2:[13,2,12,13][i%4], tl:c1, pt:Math.floor(Math.random()*DESIGNS.length), kc:Math.floor(Math.random()*12), sk:Math.floor(Math.random()*4), hat:Math.floor(Math.random()*4), wr:0}});
+  b.ox = SLOTX[(i+1) % SLOTX.length]; respawn(b); b.y = 260 + Math.random()*200;
+  return b;
+}
+function respawn(k){
+  k.st = "f"; k.x = clamp(k.ox + (Math.random() - .5)*200, 80, W-80); k.y = ROOF-320; k.vx = 0; k.vy = -40;
+  k.stamina = 1; k.grace = 1.5; k.h = 0; k.looted = false; k.tsBoost = 0; k.cutBy = "";
+  k.L = Math.hypot(k.x - k.ox, k.y - k.oy) + 20;
+}
+
+// ---------- flight model ----------
+// Modes: 0 hover (line held, kite settles nose-up), 1 udao (fly along the nose), 2 khainch (pull in hard), 3 dheel (let line out).
+function steer(k, inp, dt, wind){
+  let mode = inp.kh ? 2 : inp.dh ? 3 : inp.fly ? 1 : 0;
+  if (mode === 2 && k.stamina <= 0.02) mode = 1;      // out of grip: the pull goes soft
+  k.md = mode; k.pull = mode === 2;
+  k.stamina = clamp(k.stamina + (mode === 2 ? -0.32 : 0.17)*dt, 0, 1);
+  k.flut += dt;
+  const tr = mode === 2 ? 1.7 : 2.7;
+  if (inp.turn) k.h += clamp(inp.turn, -1, 1)*tr*dt;
+  else if (mode === 0) k.h -= wrapA(k.h)*Math.min(1, 1.7*dt);
+  if (mode === 3) k.h += Math.sin(k.flut*6.1)*1.3*dt;
+  k.h = wrapA(k.h);
+  const nx = Math.sin(k.h), ny = -Math.cos(k.h);
+  k.vy += 55*dt;
+  k.vx += (wind - k.vx)*0.9*dt; k.vy += (0 - k.vy)*0.9*dt;
+  if (mode === 0){
+    k.vy -= 55*dt;
+    k.vx += (wind*0.25 - k.vx)*Math.min(1, 1.8*dt);
+    k.vy += (Math.sin(k.flut*1.3)*8 - k.vy)*Math.min(1, 1.8*dt);
+  } else if (mode === 1){ k.vy -= 40*dt; k.vx += nx*560*dt; k.vy += ny*560*dt; }
+  else if (mode === 2){ k.vx += nx*1150*dt; k.vy += ny*1150*dt; }
+  else { k.vy -= 22*dt; k.vx += wind*0.6*dt; }
+  if (inp.tunka){ k.vx += nx*420; k.vy += ny*420; k.h = wrapA(k.h + (Math.random() - .5)*0.5); k.tsBoost = 420; }
+  const cap = [150, 330, 560, 260][mode] + k.tsBoost*0.5, sp = Math.hypot(k.vx, k.vy);
+  if (sp > cap){ k.vx *= cap/sp; k.vy *= cap/sp; }
+  k.x += k.vx*dt; k.y += k.vy*dt;
+  const ox = k.ox, oy = k.oy;
+  let dx = k.x - ox, dy = k.y - oy, d = Math.hypot(dx, dy) || 1;
+  const oldL = k.L;
+  if (mode === 3) k.L = Math.min(MAXDOR, k.L + 230*dt);
+  else if (mode === 2) k.L = Math.max(150, k.L - 60*dt);
+  else if (mode === 0) k.L = Math.max(Math.max(150, d), k.L - 120*dt);
+  if (d > k.L){
+    const ux = dx/d, uy = dy/d;
+    k.x = ox + ux*k.L; k.y = oy + uy*k.L;
+    const rv = k.vx*ux + k.vy*uy;
+    if (rv > 0){ if (mode === 1 || mode === 2) k.L = Math.min(MAXDOR, k.L + rv*dt); k.vx -= ux*rv; k.vy -= uy*rv; }
+  }
+  k.x = clamp(k.x, 30, W-30);
+  if (k.y < 40){ k.y = 40; k.vy = Math.max(0, k.vy); }
+  if (k.y > ROOF-55){ k.y = ROOF-55; k.vy = Math.min(0, k.vy); k.vx *= 0.9; k.h = wrapA(k.h - clamp(k.h, -2.5*dt, 2.5*dt)); }
+  k.speed = Math.hypot(k.vx, k.vy);
+  k.payout = (k.L - oldL)/Math.max(dt, 1e-3);
+  k.tsBoost *= Math.exp(-6*dt);
+  const base = mode === 2 ? k.speed*0.7 + 120 : mode === 3 ? 230 : mode === 1 ? k.speed*0.35 : 0;
+  k.ts = base + k.tsBoost;
+  k.ang = k.h;
+  if (k.grace > 0) k.grace -= dt;
+}
+
+function threadPts(k, wind, n=12){
+  const x0 = k.ox, y0 = k.oy, x2 = k.x - Math.sin(k.h)*4, y2 = k.y + Math.cos(k.h)*4;
+  const len = Math.hypot(x2-x0, y2-y0);
+  const slack = Math.sqrt(Math.max(0, (k.L||len)*(k.L||len) - len*len));
+  const taut = k.md === 2 || k.md === 1;
+  const sag = Math.min(len*0.45, len*(taut ? 0.035 : 0.07) + slack*0.6);
+  const cx = (x0+x2)/2 + wind*len/900*(taut ? 0.3 : 1.2), cy = (y0+y2)/2 + sag;
+  const pts = [];
+  for (let i=0;i<=n;i++){ const t=i/n, u=1-t; pts.push([u*u*x0 + 2*u*t*cx + t*t*x2, u*u*y0 + 2*u*t*cy + t*t*y2]); }
+  return pts;
+}
+function segX(a,b,c,d){
+  const r1x=b[0]-a[0], r1y=b[1]-a[1], r2x=d[0]-c[0], r2y=d[1]-c[1];
+  const den = r1x*r2y - r1y*r2x; if (Math.abs(den) < 1e-6) return null;
+  const t = ((c[0]-a[0])*r2y - (c[1]-a[1])*r2x)/den, u = ((c[0]-a[0])*r1y - (c[1]-a[1])*r1x)/den;
+  return (t>=0&&t<=1&&u>=0&&u<=1) ? [a[0]+t*r1x, a[1]+t*r1y] : null;
+}
+function crossing(pa, pb){
+  for (let i=2;i<pa.length-1;i++) for (let j=2;j<pb.length-1;j++){
+    const p = segX(pa[i],pa[i+1],pb[j],pb[j+1]);
+    if (p && p[1] < ROOF-120) return p;
+  }
+  return null;
+}
+
+// ---------- pecha ----------
+function power(k, o){
+  const above = k.y < o.y - 20;
+  let f = 1;
+  if (k.md === 3) f = above ? 1.35 : 0.8;
+  else if (k.md === 2) f = above ? 0.85 : 1.35;
+  return clamp(num(k.ts,0), 0, 600)/300 * f;
+}
+const contacts = new Map(), sparks = [];
+function flying(){
+  const list = [];
+  if (playing && me.st === "f") list.push(me);
+  for (const b of bots) if (b.st === "f") list.push(b);
+  for (const r of remotes.values()) if (r.st === "f") list.push(r);
+  return list;
+}
+let myPecha = null;
+function doContacts(dt, wind){
+  myPecha = null;
+  if (viewMatch().ph === "count"){ contacts.clear(); return; }  // no cutting during the countdown
+  const list = flying().filter(k => k.grace <= 0 && k.y < ROOF-140);
+  const pts = new Map(list.map(k => [k, threadPts(k, wind)]));
+  const seen = new Set(), tangles = new Map();
+  for (let i=0;i<list.length;i++) for (let j=i+1;j<list.length;j++){
+    const a = list[i], b = list[j];
+    if (a.remote && b.remote) continue;   // other people's fights are decided on their own screens
+    const p = crossing(pts.get(a), pts.get(b));
+    if (!p) continue;
+    if ((tangles.get(a)||0) >= 2 || (tangles.get(b)||0) >= 2) continue;
+    tangles.set(a, (tangles.get(a)||0)+1); tangles.set(b, (tangles.get(b)||0)+1);
+    const key = a.id < b.id ? a.id+"|"+b.id : b.id+"|"+a.id;
+    seen.add(key);
+    let c = contacts.get(key);
+    if (!c){ c = {a, b, p, wa:0, wb:0, t:0, idle:0, last:0}; contacts.set(key, c); }
+    c.a = a; c.b = b; c.p = p; c.last = 0; c.t += dt;
+    const pa = power(a, b), pb = power(b, a);
+    c.wa += pb*dt*0.55; c.wb += pa*dt*0.55;
+    c.pa = pa; c.pb = pb;
+    if (pa < 0.08 && pb < 0.08){ c.idle += dt; if (c.idle > 2){ contacts.delete(key); a.grace = b.grace = 0.8; continue; } }
+    else c.idle = 0;
+    if (a === me) myPecha = {mine: pa, theirs: pb}; else if (b === me) myPecha = {mine: pb, theirs: pa};
+    if (!reduceMotion && (pa + pb) > 0.2 && Math.random() < 0.7) sparks.push({x:p[0], y:p[1], vx:(Math.random()-.5)*160, vy:(Math.random()-.8)*140, life:.45});
+    let loser = null, winner = null;
+    if (c.wa >= 1){ loser = a; winner = b; }
+    else if (c.wb >= 1){ loser = b; winner = a; }
+    else if (c.t > 7){ if (Math.abs(c.wa - c.wb) > .05){ loser = c.wa > c.wb ? a : b; winner = loser === a ? b : a; } else { contacts.delete(key); continue; } }
+    if (loser && loser.local){ cutLocal(loser, winner); contacts.delete(key); }
+    else if (loser){ c.wa = Math.min(c.wa, .99); c.wb = Math.min(c.wb, .99); c.t = Math.min(c.t, 7); }
+  }
+  for (const [key, c] of contacts){
+    if (seen.has(key)) continue;
+    c.last += dt; if (c.last > 0.5) contacts.delete(key);
+  }
+}
+
+// ---------- cuts, loot, points ----------
+const scoring = () => viewMatch().ph !== "over";
+function award(k){ k.streak++; const bonus = Math.min(3, k.streak - 1); k.sc++; k.pts += 3 + bonus; return bonus; }
+function cutLocal(loser, winner){
+  loser.st = "c"; loser.fallT = 0; loser.vx = 0; loser.vy = 30; loser.looted = false;
+  if (scoring()){ loser.ls++; loser.pts -= 1; }
+  loser.streak = 0; loser.cn++;
+  loser.respawnAt = performance.now() + 3500; loser.cutBy = winner.id;
+  let bonus = 0;
+  if (winner.local && scoring()) bonus = award(winner);
+  if (loser === me){
+    showBanner("BO KATA!", `${winner.name} cut your kite · −1`, "lose"); sfx.cut(false);
+    pushFeed(`${winner.name} cut ${me.name}`);
+  } else if (winner === me){
+    showBanner("BO KATA!", `You cut ${loser.name}'s kite · +${3 + bonus}${bonus ? " streak!" : ""}`); sfx.cut(true);
+    pushFeed(`${me.name} cut ${loser.name}`);
+  } else pushFeed(`${winner.name} cut ${loser.name}`);
+  publish(true); updateHud();
+}
+function tryLoot(fallers, wind){
+  if (!playing || me.st !== "f") return;
+  const line = threadPts(me, wind, 16);
+  for (const k of fallers){
+    if (k === me || k.looted || k.fallT < 0.4 || k.fallT > 5) continue;
+    for (let i = 3; i < line.length; i++){
+      if (Math.hypot(line[i][0] - k.x, line[i][1] - k.y) < 26){
+        k.looted = true; k.fallT = 99; if (scoring()) me.pts += 2;
+        showBanner("LAPET LIYA!", `${k.name}'s kite is yours · +2`, "loot"); sfx.loot();
+        pushFeed(`${me.name} looted ${k.name}'s kite`);
+        publish(true); updateHud();
+        break;
+      }
+    }
+  }
+}
+
+// ---------- UI bits ----------
+let bannerTimer = 0;
+function showBanner(big, small, kind, ms=2200){
+  const b = $("banner");
+  $("b-big").textContent = big; $("b-small").textContent = small;
+  $("b-small").hidden = !small;
+  b.hidden = false; b.classList.remove("show","lose","loot"); void b.offsetWidth; b.classList.add("show");
+  if (kind) b.classList.add(kind);
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { b.hidden = true; }, ms);
+}
+function pushFeed(text){
+  const f = $("feed"), d = document.createElement("div");
+  d.textContent = text; f.appendChild(d);
+  while (f.children.length > 4) f.removeChild(f.firstChild);
+  setTimeout(() => d.remove(), 9000);
+}
+function everyone(){
+  const rows = [];
+  if (playing) rows.push(me);
+  rows.push(...bots, ...remotes.values());
+  return rows.sort((a,b) => b.pts - a.pts || b.sc - a.sc || a.ls - b.ls);
+}
+function updateHud(){
+  $("s-pts").textContent = me.pts; $("s-cut").textContent = me.sc; $("s-lost").textContent = me.ls;
+  const ol = $("board"); ol.textContent = "";
+  for (const k of everyone().slice(0,8)){
+    const li = document.createElement("li"); if (k === me) li.className = "me";
+    const i = document.createElement("i"); i.style.background = col(k);
+    const s = document.createElement("span"); s.textContent = k === me ? k.name + " (you)" : k.name;
+    if (k.bot){ const e = document.createElement("em"); e.textContent = " bot"; s.appendChild(e); }
+    const b = document.createElement("b"); b.textContent = k.pts;
+    li.append(i, s, b); ol.appendChild(li);
+  }
+}
+function setStatus(){
+  const humans = remotes.size ? [...remotes.values()].filter(r => !r.bot).length : 0;
+  $("dot").classList.toggle("on", !!net);
+  let t;
+  if (!playing) t = "Menu";
+  else if (!net) t = "Practice · " + SKIES[skyNow].n;
+  else t = `${roomLabel()} · ${humans + 1} flying`;
+  $("status").textContent = t;
+}
+const roomLabel = () => !net ? "Practice" : (net.room === "main" || /^public-/.test(net.room)) ? "Public sky" : "Room " + net.room.replace(/^dj-/, "");
+
+// ---------- kite drawing ----------
+function drawKite(k, alpha=1, label=true, at){
+  const c1 = PAL[k.d.c1], c2 = PAL[k.d.c2];
+  ctx.save(); ctx.globalAlpha = alpha;
+  if (at) ctx.translate(at[0], at[1]); else ctx.translate(k.x, k.y);
+  ctx.rotate(k.ang);
+  const loose = k.md === 3 || k.md === 0, fl = k.pull ? 0.015 : loose ? 0.07 : 0.04;
+  ctx.transform(1 - fl*Math.abs(Math.sin(k.flut*13)), 0, (k.pull ? 0.01 : 0.05)*Math.sin(k.flut*9), 1, 0, 0);
+  const T = -40, B = 34, R = 34, MY = -6;
+  const shape = () => { ctx.beginPath(); ctx.moveTo(0,T); ctx.quadraticCurveTo(R*.55, MY-12, R, MY); ctx.lineTo(0,B); ctx.lineTo(-R, MY); ctx.quadraticCurveTo(-R*.55, MY-12, 0, T); ctx.closePath(); };
+  const tw = Math.sin(k.flut*11)*(k.pull ? 2 : 5);
+  ctx.fillStyle = PAL[k.d.tl]; ctx.globalAlpha = alpha*.95;
+  ctx.beginPath(); ctx.moveTo(-5, B-3); ctx.lineTo(5, B-3); ctx.lineTo(12+tw, B+16); ctx.lineTo(-12+tw, B+16); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(43,26,18,.45)"; ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.save(); ctx.shadowColor = "rgba(43,26,18,.28)"; ctx.shadowBlur = 8; ctx.shadowOffsetX = 3; ctx.shadowOffsetY = 5;
+  shape(); ctx.fillStyle = c1; ctx.globalAlpha = alpha*.93; ctx.fill(); ctx.restore();
+  ctx.save(); shape(); ctx.clip(); ctx.globalAlpha = alpha*.92; ctx.fillStyle = c2;
+  const pat = k.d.pt;
+  if (pat === 0){ ctx.beginPath(); ctx.moveTo(0,T-5); ctx.lineTo(R+5,T-5); ctx.lineTo(R+5,B+5); ctx.lineTo(0,B+5); ctx.fill(); }
+  else if (pat === 1){ ctx.beginPath(); ctx.arc(0, 2, 13, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(4, 0, 10, 0, Math.PI*2); ctx.fill(); }
+  else if (pat === 2){ ctx.beginPath(); ctx.moveTo(-R-5, MY+2); ctx.quadraticCurveTo(0, MY-14, R+5, MY+2); ctx.lineTo(R+5, T-5); ctx.lineTo(-R-5, T-5); ctx.fill(); ctx.fillRect(-R, B-16, 2*R, 20); }
+  else if (pat === 3){ ctx.save(); ctx.rotate(-0.75); ctx.fillRect(-60, -8, 120, 7); ctx.fillRect(-60, 6, 120, 7); ctx.restore(); }
+  else if (pat === 4){ ctx.beginPath(); ctx.arc(0, T+17, 13, 0, Math.PI*2); ctx.fill(); ctx.fillRect(-R, MY+18, 2*R, 5); }
+  else if (pat === 5){ for (const [x,y] of [[0,-20],[-14,-4],[14,-4],[0,10],[-7,22],[7,22],[0,-6]]){ ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI*2); ctx.fill(); } }
+  else { ctx.beginPath(); ctx.ellipse(0, -2, 20, 10, 0, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(0, -2, 6, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(2, -4, 1.8, 0, Math.PI*2); ctx.fill(); }
+  const g = ctx.createLinearGradient(-R, T, R, B);
+  g.addColorStop(0, "rgba(255,255,255,.28)"); g.addColorStop(.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(43,26,18,.22)");
+  ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.fillRect(-R-5, T-5, 2*R+10, B-T+10);
+  ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 0.6;
+  for (let i = -R; i < R; i += 6){ ctx.beginPath(); ctx.moveTo(i, T); ctx.lineTo(i+8, B); ctx.stroke(); }
+  ctx.restore();
+  ctx.globalAlpha = alpha; shape(); ctx.strokeStyle = "rgba(43,26,18,.55)"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.lineCap = "round";
+  for (const [c, w] of [["rgba(92,64,30,.55)", 3.4], ["#D9B77A", 1.8]]){
+    ctx.strokeStyle = c; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(0, T+1); ctx.lineTo(0, B-1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-R+1, MY); ctx.quadraticCurveTo(0, MY-26, R-1, MY); ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(43,26,18,.8)";
+  ctx.beginPath(); ctx.arc(0, -14, 1.8, 0, Math.PI*2); ctx.arc(0, 16, 1.8, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  if (label){
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.font = "600 17px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
+    const t = k === me ? "You" : k.name, w = ctx.measureText(t).width + 14;
+    ctx.fillStyle = k === me ? "rgba(245,158,11,.95)" : "rgba(43,26,18,.72)";
+    roundRect(k.x - w/2, k.y - 72, w, 22, 7); ctx.fill();
+    ctx.fillStyle = k === me ? "#2B1A12" : "#FFF8E8"; ctx.fillText(t, k.x, k.y - 55);
+    ctx.restore();
+  }
+}
+function drawThread(k, wind, from){
+  const p = threadPts(k, wind, 16);
+  ctx.strokeStyle = skyNow === "night" ? (k.md === 2 ? "rgba(255,240,210,.85)" : "rgba(255,240,210,.55)") : (k.md === 2 ? "rgba(43,26,18,.88)" : "rgba(43,26,18,.6)");
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  if (from){ ctx.moveTo(from[0], from[1]); ctx.lineTo(p[0][0], p[0][1]); } else ctx.moveTo(p[0][0], p[0][1]);
+  for (const q of p) ctx.lineTo(q[0], q[1]);
+  ctx.stroke();
+}
+// a small flier on a rooftop, holding the line (world units)
+function drawFlier(x, feetY, d, hx, hy, s=1, g=ctx){
+  const skin = SKINS[d.sk], kurta = PAL[d.kc];
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = "#EDE6D6"; g.lineWidth = 7*s;
+  g.beginPath(); g.moveTo(x-5*s, feetY); g.lineTo(x-3*s, feetY-24*s); g.moveTo(x+5*s, feetY); g.lineTo(x+3*s, feetY-24*s); g.stroke();
+  g.fillStyle = kurta;
+  g.beginPath(); g.moveTo(x-11*s, feetY-20*s); g.lineTo(x-9*s, feetY-50*s); g.quadraticCurveTo(x, feetY-55*s, x+9*s, feetY-50*s); g.lineTo(x+11*s, feetY-20*s); g.closePath(); g.fill();
+  g.strokeStyle = kurta; g.lineWidth = 5.5*s;
+  g.beginPath(); g.moveTo(x-8*s, feetY-47*s); g.lineTo(hx - 2*s, hy + 2*s); g.moveTo(x+8*s, feetY-47*s); g.lineTo(hx + 2*s, hy + 2*s); g.stroke();
+  g.fillStyle = skin; g.beginPath(); g.arc(hx, hy, 3.4*s, 0, Math.PI*2); g.fill();
+  g.beginPath(); g.arc(x, feetY-61*s, 8*s, 0, Math.PI*2); g.fill();
+  g.fillStyle = "#1F140D"; g.beginPath(); g.arc(x, feetY-64*s, 8.2*s, Math.PI*1.05, Math.PI*1.95); g.fill();
+  if (d.hat === 1){ g.fillStyle = "#F5F0E6"; g.beginPath(); g.ellipse(x, feetY-67*s, 8.5*s, 4.5*s, 0, Math.PI, 0); g.fill(); g.fillRect(x-8.5*s, feetY-68*s, 17*s, 2.5*s); }
+  else if (d.hat === 2){ g.fillStyle = PAL[d.c1]; g.beginPath(); g.ellipse(x, feetY-66*s, 8.6*s, 6*s, 0, Math.PI, 0); g.fill(); g.fillRect(x, feetY-67.5*s, 13*s, 3*s); }
+  else if (d.hat === 3){ g.fillStyle = PAL[d.c2] === "#FFF4D6" ? "#F59E0B" : PAL[d.c2]; g.beginPath(); g.ellipse(x, feetY-66*s, 10.5*s, 7*s, 0, Math.PI, 0); g.fill(); g.fillRect(x-10.5*s, feetY-67*s, 21*s, 3.5*s); }
+  // charkhi in the other hand
+  g.fillStyle = "#7A4A24"; g.beginPath(); g.arc(x - 15*s, feetY-30*s, 5.5*s, 0, Math.PI*2); g.fill();
+  g.fillStyle = PAL[d.c1]; g.beginPath(); g.arc(x - 15*s, feetY-30*s, 3.2*s, 0, Math.PI*2); g.fill();
+  g.restore();
+}
+function stepFalling(k, dt, wind){
+  k.fallT += dt;
+  k.vx += (wind*1.5 - k.vx)*Math.min(1, dt*1.2);
+  k.x += k.vx*dt + Math.sin(k.fallT*4)*30*dt; k.y += (45 + k.fallT*12)*dt;
+  k.flut += dt; k.ang += dt*(1.8 + Math.sin(k.fallT*2)*1.2);
+}
+function drawFalling(k, wind){
+  const a = clamp(1 - k.fallT/5, 0, 1);
+  if (a <= 0) return;
+  ctx.strokeStyle = skyNow === "night" ? `rgba(255,240,210,${.5*a})` : `rgba(43,26,18,${.5*a})`; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(k.x, k.y+10);
+  ctx.quadraticCurveTo(k.x - wind*2 - 30, k.y + 90, k.x - wind*3 - 10, k.y + 170); ctx.stroke();
+  drawKite(k, a, k.fallT < 2.5);
+}
+
+// ---------- your hands, charkhi and rooftop ----------
+const hand = {x:0, y:0, lx:0, ly:0, u:1, cx:0, tcx:0, top:0, bot:1, mid:0, span:1, phase:0, jerk:0, rot:0, open:false};
+function handBox(){
+  const u = clamp(Math.min(cw, ch)/760, .55, 1.3);
+  Object.assign(hand, {u, top: ch - 300*u, bot: ch - 110*u});
+  hand.mid = (hand.top + hand.bot)/2; hand.span = hand.bot - hand.top;
+  slotTarget();
+  if (!hand.cx) hand.cx = hand.tcx;
+  if (!hand.x){ hand.x = hand.cx + 40*u; hand.y = hand.mid; hand.lx = hand.cx - 120*u; hand.ly = ch - 150*u; }
+}
+let mySlot = 800;
+function slotTarget(){ const u = hand.u; hand.tcx = clamp(view.ox + mySlot*view.s - 40*u, 300*u, cw - 140*u); }
+function animateHands(dt, mode, turn){
+  const u = hand.u, sp = hand.span;
+  hand.cx += (hand.tcx - hand.cx)*Math.min(1, dt*2);
+  hand.phase += dt*(mode === 2 ? 8 : mode === 1 ? 3.5 : 1.2);
+  hand.jerk *= Math.exp(-10*dt);
+  let ry = hand.mid, ly = ch - 150*u, open = false;
+  if (mode === 2){ ry = hand.mid + Math.sin(hand.phase)*sp*0.4; ly = ch - 150*u - Math.sin(hand.phase)*sp*0.2; open = Math.cos(hand.phase) < -0.4; }
+  else if (mode === 1){ ry = hand.mid + Math.sin(hand.phase)*sp*0.1; }
+  else if (mode === 3){ ry = hand.top + sp*0.2; open = true; }
+  else ry = hand.mid + Math.sin(hand.phase)*3*u;
+  ry += hand.jerk*sp*0.35;
+  const rx = hand.cx + 40*u + turn*70*u, lx = hand.cx - 120*u + turn*20*u;
+  const f = Math.min(1, dt*16);
+  hand.x += (rx - hand.x)*f; hand.y += (ry - hand.y)*f; hand.lx += (lx - hand.lx)*f; hand.ly += (ly - hand.ly)*f;
+  hand.open = open;
+}
+function syncOrigin(){
+  const [wx] = toWorld(hand.x, hand.y);
+  me.ox = clamp(wx, 20, W-20); me.oy = HAND_Y;
+}
+function drawHand(x, y, side, closed, u, d){
+  const skin = SKINS[d.sk], sl = shade(skin, .1), sd = shade(skin, -.14), sleeve = PAL[d.kc];
+  ctx.save(); ctx.lineCap = "round";
+  ctx.strokeStyle = sd; ctx.lineWidth = 36*u;
+  ctx.beginPath(); ctx.moveTo(x + side*10*u, y + 30*u); ctx.lineTo(x + side*40*u, y + 82*u); ctx.stroke();
+  ctx.strokeStyle = shade(sleeve, -.18); ctx.lineWidth = 66*u;
+  ctx.beginPath(); ctx.moveTo(x + side*40*u, y + 82*u); ctx.lineTo(x + side*95*u, ch + 40*u); ctx.stroke();
+  ctx.strokeStyle = sleeve; ctx.lineWidth = 60*u; ctx.stroke();
+  // wrist: kara on the right, watch on the left
+  if (d.wr === 1 && side === 1){ ctx.strokeStyle = "#B8BCC2"; ctx.lineWidth = 7*u; ctx.beginPath(); ctx.moveTo(x + side*26*u - 17*u, y + 58*u); ctx.lineTo(x + side*26*u + 17*u, y + 50*u); ctx.stroke(); }
+  if (d.wr === 2 && side === -1){ ctx.strokeStyle = "#1F2937"; ctx.lineWidth = 9*u; ctx.beginPath(); ctx.moveTo(x - 26*u - 17*u, y + 50*u); ctx.lineTo(x - 26*u + 17*u, y + 58*u); ctx.stroke(); ctx.fillStyle = "#D1D5DB"; ctx.beginPath(); ctx.arc(x - 26*u, y + 54*u, 7*u, 0, Math.PI*2); ctx.fill(); }
+  ctx.translate(x, y); ctx.scale(side, 1); ctx.rotate(-0.22);
+  const g = ctx.createRadialGradient(-8*u, -10*u, 3*u, 0, 4*u, 40*u);
+  g.addColorStop(0, sl); g.addColorStop(.55, skin); g.addColorStop(1, sd);
+  ctx.fillStyle = g; ctx.strokeStyle = "rgba(70,38,20,.55)"; ctx.lineWidth = 1.3*u;
+  roundRect(-27*u, -16*u, 54*u, 46*u, 17*u); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 4; i++){
+    const fx = (-19 + i*12.5)*u;
+    if (closed){
+      ctx.beginPath(); ctx.ellipse(fx, -15*u, 6.6*u, 9*u, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(fx - 4*u, -9*u); ctx.quadraticCurveTo(fx, -6*u, fx + 4*u, -9*u); ctx.stroke();
+    } else {
+      const len = (30 - Math.abs(i - 1.5)*3)*u;
+      roundRect(fx - 5.5*u, -16*u - len, 11*u, len + 8*u, 5.5*u); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,225,200,.5)"; ctx.beginPath(); ctx.ellipse(fx, -16*u - len + 6*u, 3.2*u, 4*u, 0, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = g;
+    }
+  }
+  ctx.save(); ctx.translate(-25*u, 2*u); ctx.rotate(closed ? 0.55 : -0.25);
+  ctx.beginPath(); ctx.ellipse(0, -8*u, 9*u, 17*u, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "rgba(255,225,200,.5)"; ctx.beginPath(); ctx.ellipse(0, -19*u, 4.5*u, 5*u, 0, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+function drawCharkhi(x, y, u, rot, c){
+  ctx.save(); ctx.translate(x, y); ctx.lineCap = "round";
+  ctx.strokeStyle = "#5A3418"; ctx.lineWidth = 9*u;
+  ctx.beginPath(); ctx.moveTo(-14*u, 30*u); ctx.lineTo(-22*u, 100*u); ctx.moveTo(14*u, 30*u); ctx.lineTo(22*u, 100*u); ctx.stroke();
+  ctx.rotate(rot);
+  ctx.fillStyle = "#7A4A24"; ctx.beginPath(); ctx.arc(0, 0, 48*u, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, 37*u, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 1;
+  for (let r = 14; r <= 35; r += 4){ ctx.beginPath(); ctx.arc(0, 0, r*u, 0, Math.PI*2); ctx.stroke(); }
+  ctx.strokeStyle = "#D2A464"; ctx.lineWidth = 4*u;
+  for (let i = 0; i < 8; i++){ const a = i*Math.PI/4; ctx.beginPath(); ctx.moveTo(Math.cos(a)*12*u, Math.sin(a)*12*u); ctx.lineTo(Math.cos(a)*46*u, Math.sin(a)*46*u); ctx.stroke(); }
+  ctx.strokeStyle = "#4A2A12"; ctx.lineWidth = 5*u; ctx.beginPath(); ctx.arc(0, 0, 47*u, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "#E7C38A"; ctx.beginPath(); ctx.arc(0, 0, 10*u, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#4A2A12"; ctx.lineWidth = 2*u; ctx.stroke();
+  ctx.restore();
+}
+const PARAPET = {day:["#8E4A30","#B5654A"], night:["#2A2034","#3B2E48"], monsoon:["#5E3324","#7E4B3A"], fog:["#8C7264","#A88E80"], sea:["#9C6A48","#C08A60"]};
+function drawForeground(now, dt){
+  const u = hand.u, [pc, pt] = PARAPET[skyNow];
+  if (me.st === "f") hand.rot += clamp(me.payout || 0, -600, 600)*dt*0.02;
+  const py = ch - 40*u;
+  ctx.fillStyle = pc; ctx.fillRect(0, py, cw, ch - py);
+  ctx.fillStyle = pt; ctx.fillRect(0, py - 8*u, cw, 10*u);
+  ctx.strokeStyle = "rgba(43,26,18,.28)"; ctx.lineWidth = 1;
+  for (let row = 0, y = py + 12*u; y < ch; y += 12*u, row++){
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+    for (let x = (row % 2)*18*u; x < cw; x += 36*u){ ctx.beginPath(); ctx.moveTo(x, y - 12*u); ctx.lineTo(x, y); ctx.stroke(); }
+  }
+  const chx = hand.cx - 250*u, chy = ch - 96*u;
+  if (me.st === "f"){
+    ctx.strokeStyle = skyNow === "night" ? "rgba(255,240,210,.9)" : "rgba(43,26,18,.85)"; ctx.lineWidth = 1.6*u;
+    ctx.beginPath(); ctx.moveTo(hand.x, hand.y - 18*u);
+    ctx.quadraticCurveTo((hand.x + hand.lx)/2, Math.max(hand.y, hand.ly) + 34*u, hand.lx, hand.ly - 12*u);
+    ctx.quadraticCurveTo((hand.lx + chx)/2, Math.max(hand.ly, chy) + 30*u, chx, chy - 36*u);
+    ctx.stroke();
+  }
+  drawCharkhi(chx, chy, u, hand.rot, col(me));
+  drawHand(hand.lx, hand.ly, -1, true, u, me.d);
+  drawHand(hand.x, hand.y, 1, me.st === "f" && !hand.open, u, me.d);
+  let txt, bg = "rgba(43,26,18,.78)", fg = "#FFF8E8";
+  if (me.st !== "f") txt = `New kite in ${Math.max(0, Math.ceil((me.respawnAt - now)/1000))}…`;
+  else { txt = MODE_NAMES[me.md]; if (me.md === 2){ bg = "rgba(245,158,11,.95)"; fg = "#2B1A12"; } }
+  ctx.font = `800 ${Math.round(17*u)}px 'Baloo 2', system-ui, sans-serif`; ctx.textAlign = "center";
+  const tw = ctx.measureText(txt).width + 18*u, ty = hand.y - 4*u, tx = hand.x + 56*u + tw/2;
+  ctx.fillStyle = bg; roundRect(tx - tw/2, ty - 17*u, tw, 26*u, 8*u); ctx.fill();
+  ctx.fillStyle = fg; ctx.fillText(txt, tx, ty + 2*u);
+}
+
+// ---------- sound (all synthesized, starts on your first tap) ----------
+const sfx = (() => {
+  let A = null, master, wind, flutter, saw, rain, on = true, noise, tickAcc = 0;
+  try { on = localStorage.getItem("dorjung-sound") !== "off"; } catch(e) {}
+  function noiseLoop(type, f, q){
+    const s = A.createBufferSource(); s.buffer = noise; s.loop = true;
+    const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q;
+    const g = A.createGain(); g.gain.value = 0;
+    s.connect(b); b.connect(g); g.connect(master); s.start(0, Math.random()*1.5);
+    return g;
+  }
+  function init(){
+    if (A){ if (A.state === "suspended") A.resume().catch(() => {}); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { A = new AC(); } catch(e) { return; }
+    master = A.createGain(); master.gain.value = on ? 0.9 : 0; master.connect(A.destination);
+    noise = A.createBuffer(1, A.sampleRate*2, A.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+    wind = noiseLoop("lowpass", 380, .7);
+    flutter = noiseLoop("bandpass", 950, .9);
+    saw = noiseLoop("bandpass", 2600, 4);
+    rain = noiseLoop("highpass", 2500, .4);
+  }
+  function blip(freq, dur, vol, type="sine", slide){
+    if (!A || !on) return;
+    const t = A.currentTime, o = A.createOscillator(), g = A.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+  }
+  function burst(f, q, dur, vol, attack=.005, type="bandpass"){
+    if (!A || !on) return;
+    const t = A.currentTime, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain();
+    s.buffer = noise; b.type = type; b.frequency.value = f; b.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(b); b.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + .05);
+  }
+  function dhol(){ if (!A) return; [0,.18,.36,.45,.63].forEach((d,i) => setTimeout(() => blip(i%2 ? 160 : 85, .25, .5, "sine", i%2 ? 120 : 55), d*1000)); }
+  return {
+    init, dhol,
+    get on(){ return on; },
+    toggle(){ on = !on; try { localStorage.setItem("dorjung-sound", on ? "on" : "off"); } catch(e) {} if (master) master.gain.value = on ? 0.9 : 0; return on; },
+    frame(dt, w, k, pecha, sky){
+      if (!A || !on) return;
+      const t = A.currentTime;
+      wind.gain.setTargetAtTime(0.025 + Math.abs(w)/38*0.05, t, .5);
+      rain.gain.setTargetAtTime(sky === "monsoon" ? 0.05 : 0, t, .8);
+      const fly = playing && k.st === "f";
+      const flAmt = fly ? clamp(k.speed/500, 0, 1)*0.12 + (k.md === 3 ? .05 : 0) : 0;
+      const flap = 0.5 + 0.5*Math.sin(t*2*Math.PI*(9 + k.speed/60));
+      flutter.gain.setTargetAtTime(flAmt*flap, t, .02);
+      saw.gain.setTargetAtTime(pecha ? clamp(pecha.mine + pecha.theirs, 0, 3)*0.07 : 0, t, .05);
+      if (fly && Math.abs(k.payout) > 20){ tickAcc += Math.abs(k.payout)*dt/14; while (tickAcc > 1){ tickAcc--; blip(1700 + Math.random()*300, .012, .05, "square"); } }
+    },
+    cut(won){ burst(3000, 1, .08, .5); blip(won ? 660 : 220, .25, .15, "triangle", won ? 990 : 140); if (won){ burst(1100, .5, 2.2, .22, .35); dhol(); } },
+    loot(){ blip(523, .12, .15, "triangle"); setTimeout(() => blip(784, .18, .15, "triangle"), 110); },
+    tunka(){ burst(700, 1.5, .09, .18); },
+    thunder(){ burst(90, .7, 2.6, .55, .05, "lowpass"); },
+    beep(hi){ blip(hi ? 880 : 520, .18, .16, "triangle"); }
+  };
+})();
+function soundIcon(){ $("snd-waves").style.display = sfx.on ? "" : "none"; $("snd").setAttribute("aria-label", sfx.on ? "Sound on" : "Sound off"); }
+$("snd").addEventListener("click", () => { sfx.init(); sfx.toggle(); soundIcon(); });
+soundIcon();
+
+// ---------- networking ----------
+// Every player publishes one record: {v, n, j (join time), d (design), k (kite), b (bots, host only), m (match, host only)}.
+// The earliest joiner is the host: it flies the bots and runs the match clock. Each page decides only its own kites' losses.
+let net = null, myJoin = 0, lastHostM = null, wasHost = true, lastPub = 0;
+const records = new Map();
+const netNow = () => net ? net.now() : Date.now();
+const NET_KIND = (() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get("net") === "local" && "BroadcastChannel" in window) return "local";
+  const cfg = window.DORJUNG_CONFIG && window.DORJUNG_CONFIG.firebase;
+  if (cfg && cfg.apiKey && cfg.databaseURL) return "firebase";
+  if (IN_CLAUDE) return "claude";
+  return "none";
+})();
+function onNetChange(id, rec){
+  if (rec && typeof rec === "object" && rec.v === 5) records.set(id, rec); else records.delete(id);
+  syncRemotes();
+}
+function netLost(msg){
+  if (!net) return;
+  pushFeed(msg || "Connection lost. You are flying offline.");
+  net = null; records.clear(); syncRemotes(); manageBots(); setStatus(); updateChrome();
+}
+async function connectLocal(room){
+  const id = "l" + Math.random().toString(36).slice(2, 9);
+  const bc = new BroadcastChannel("dorjung-" + room), seen = new Map();
+  let last = null;
+  bc.onmessage = e => {
+    const m = e.data || {}; if (!m.id || m.id === id) return;
+    if (m.rec) seen.set(m.id, Date.now()); else seen.delete(m.id);
+    onNetChange(m.id, m.rec || null);
+  };
+  const t1 = setInterval(() => { const t = Date.now(); for (const [p, ts] of seen) if (t - ts > 4000){ seen.delete(p); onNetChange(p, null); } }, 1000);
+  const t2 = setInterval(() => { if (last) bc.postMessage({id, rec:last}); }, 1000);
+  return {kind:"local", id, room, now: () => Date.now(),
+    send(rec){ last = rec; bc.postMessage({id, rec}); },
+    leave(){ clearInterval(t1); clearInterval(t2); bc.postMessage({id, rec:null}); bc.close(); }};
+}
+async function connectClaude(roomName){
+  const lobby = await withTimeout(window.claude.use("room"), 20000, "Online rooms are not available here.");
+  if (!lobby) throw new Error("Online rooms are not available for this viewer.");
+  const r = roomName ? await withTimeout(lobby.join(roomName), 15000, "Could not open that room.") : lobby;
+  let me_ = null; const ids = new Set();
+  const handle = ch => {
+    for (const p of ch.peers){
+      if (p.sameTab){ me_ = p.peer; continue; }
+      if (p.kind !== "viewer") continue;
+      const g = p.presence && p.presence.g;
+      if (g && typeof g === "object" && g.v === 5){ ids.add(p.peer); onNetChange(p.peer, g); }
+      else if (ids.has(p.peer)){ ids.delete(p.peer); onNetChange(p.peer, null); }
+    }
+    for (const p of ch.left) if (ids.delete(p.peer)) onNetChange(p.peer, null);
+  };
+  const off = r.onPeers(handle, () => netLost());
+  return {kind:"claude", get id(){ return me_ || "me"; }, room: roomName || "main", now: () => Date.now(),
+    send(rec){ r.presence({g: rec}).catch(() => {}); },
+    leave(){ try { off(); } catch(e) {} if (roomName) r.leave().catch(() => {}); else r.presence({g: null}).catch(() => {}); }};
+}
+let fbP = null;
+function firebaseLib(){
+  if (fbP) return fbP;
+  fbP = (async () => {
+    const cfg = window.DORJUNG_CONFIG.firebase, base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    const [appM, authM, dbM] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-database.js")]);
+    const app = appM.initializeApp(cfg);
+    const cred = await authM.signInAnonymously(authM.getAuth(app));
+    const db = dbM.getDatabase(app);
+    let offset = 0;
+    dbM.onValue(dbM.ref(db, ".info/serverTimeOffset"), s => { offset = num(s.val(), 0); });
+    dbM.onValue(dbM.ref(db, ".info/connected"), s => { if (net && net.kind === "firebase") $("dot").classList.toggle("on", !!s.val()); });
+    return {m: dbM, db, uid: cred.user.uid, now: () => Date.now() + offset};
+  })();
+  fbP.catch(() => { fbP = null; });
+  return fbP;
+}
+async function firebasePublicRoom(){
+  const f = await firebaseLib(), m = f.m;
+  for (let i = 1; i <= 8; i++){
+    const s = await m.get(m.ref(f.db, `rooms/public-${i}/p`));
+    if (s.size < 10) return "public-" + i;
+  }
+  return "public-" + (1 + Math.floor(Math.random()*8));
+}
+async function connectFirebase(room){
+  const f = await firebaseLib(), m = f.m;
+  const base = m.ref(f.db, `rooms/${room}/p`), mine = m.child(base, f.uid);
+  await m.onDisconnect(mine).remove();
+  const feed = s => { if (s.key !== f.uid) onNetChange(s.key, s.val()); };
+  const offs = [m.onChildAdded(base, feed), m.onChildChanged(base, feed), m.onChildRemoved(base, s => { if (s.key !== f.uid) onNetChange(s.key, null); })];
+  return {kind:"firebase", id: f.uid, room, now: f.now,
+    send(rec){ m.set(mine, rec).catch(() => {}); },
+    leave(){ offs.forEach(o => o()); m.remove(mine).catch(() => {}); m.onDisconnect(mine).cancel().catch(() => {}); }};
+}
+function withTimeout(p, ms, msg){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg || "Timed out")), ms))]); }
+
+// records -> remote kites
+function kiteRec(k){
+  return [Math.round(k.x), Math.round(k.y), Math.round(k.h*100), k.md, Math.round(k.L), Math.round(k.ts), k.st === "f" ? 1 : 0, k.cn, k.cutBy || "", k.sc, k.ls, k.pts, Math.round(k.ox)];
+}
+function syncRemotes(){
+  const keep = new Set(), hid = hostId();
+  for (const [id, rec] of records){
+    if (Array.isArray(rec.k)){ upsertRemote(id, rec.n, rec.d, rec.k, false); keep.add(id); }
+    if (id === hid && Array.isArray(rec.b)) rec.b.slice(0, 3).forEach((b, i) => {
+      if (b && Array.isArray(b.k)){ const key = id + ":b" + i; upsertRemote(key, b.n, b.d, b.k, true); keep.add(key); }
+    });
+  }
+  for (const key of [...remotes.keys()]) if (!keep.has(key)){
+    remotes.delete(key);
+    for (const [ck, c] of contacts) if (c.a.id === key || c.b.id === key) contacts.delete(ck);
+  }
+  manageBots(); setStatus();
+}
+function upsertRemote(key, n, d, k, bot){
+  let r = remotes.get(key);
+  const tx = clamp(num(k[0], 800), 0, W), ty = clamp(num(k[1], 400), 0, ROOF);
+  const fly = k[6] === 1, cn = int(k[7], 0, 0, 1e6);
+  const isNew = !r;
+  if (!r){ r = makeKite({id:key, remote:true, x:tx, y:ty, cn, st: fly ? "f" : "c"}); remotes.set(key, r); }
+  r.bot = bot; r.name = cleanName(n); r.d = decD(d);
+  r.tx = tx; r.ty = ty; r.th = clamp(num(k[2], 0)/100, -4, 4);
+  r.md = int(k[3], 0, 0, 3); r.pull = r.md === 2;
+  r.L = clamp(num(k[4], 300), 0, MAXDOR); r.ts = clamp(num(k[5], 0), 0, 800);
+  r.sc = int(k[9], 0, 0, 1e6); r.ls = int(k[10], 0, 0, 1e6); r.pts = int(k[11], 0, -1e6, 1e6);
+  r.ox = clamp(num(k[12], 800), 0, W); r.oy = HAND_Y;
+  if (isNew){ r.h = r.ang = r.th; if (!fly) r.fallT = 99; }
+  const cb = typeof k[8] === "string" ? k[8] : "";
+  if (!isNew && !fly && cn > r.cn && r.st === "f"){
+    r.st = "c"; r.fallT = 0; r.vx = 0; r.vy = 30; r.looted = false; r.x = tx; r.y = ty;
+    const mine = cb && (cb === myId() ? me : bots.find(b => b.id === cb));
+    if (mine && scoring()){
+      const bonus = award(mine);
+      if (mine === me){ showBanner("BO KATA!", `You cut ${r.name}'s kite · +${3 + bonus}${bonus ? " streak!" : ""}`); sfx.cut(true); pushFeed(`${me.name} cut ${r.name}`); publish(true); }
+      else pushFeed(`${mine.name} cut ${r.name}`);
+      updateHud();
+    } else { const cutter = remotes.get(cb); pushFeed(`${cutter ? cutter.name : "Someone"} cut ${r.name}`); }
+  }
+  if (fly && r.st !== "f"){ r.st = "f"; r.x = tx; r.y = ty; r.grace = 1.5; }
+  r.cn = cn;
+}
+
+// host, bots and slots
+function hostId(){
+  if (!net) return "me";
+  let best = playing ? {id: net.id, j: myJoin} : null;
+  for (const [id, rec] of records){
+    const j = num(rec.j, 9e15);
+    if (!best || j < best.j || (j === best.j && id < best.id)) best = {id, j};
+  }
+  return best ? best.id : net.id;
+}
+const isHost = () => !net || hostId() === net.id;
+function hostName(){ const h = hostId(); return h === myId() ? me.name : cleanName(records.get(h)?.n); }
+function manageBots(){
+  const host = isHost();
+  if (host && !wasHost && lastHostM){ hostM = sanitizeM(lastHostM); pushFeed("You are now the host of this sky."); }
+  wasHost = host;
+  // rooftop slots, in join order
+  const humans = [];
+  if (playing) humans.push({id: myId(), j: net ? myJoin : 0});
+  for (const [id, rec] of records) humans.push({id, j: num(rec.j, 9e15)});
+  humans.sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1));
+  const mi = humans.findIndex(h => h.id === myId());
+  mySlot = SLOTX[Math.max(0, mi) % SLOTX.length]; slotTarget();
+  let want = 0;
+  if (host){
+    const m = hostM;
+    want = !playing ? 3 : m.bots === false ? 0 : clamp(4 - humans.length, 0, 3);
+  }
+  while (bots.length > want){ const b = bots.pop(); for (const [ck, c] of contacts) if (c.a === b || c.b === b) contacts.delete(ck); }
+  while (bots.length < want) bots.push(makeBot(bots.length));
+  bots.forEach((b, i) => { b.id = myId() + ":b" + i; b.ox = SLOTX[(humans.length + i) % SLOTX.length]; b.oy = HAND_Y; });
+}
+
+// match
+let hostM = {id:0, r:"free", ph:"lobby", t:0, sky:"day", bots:true};
+function sanitizeM(m){
+  return {id: int(m.id, 0, 0, 1e9), r: RULES[m.r] ? m.r : "free", ph: ["lobby","count","live","over"].includes(m.ph) ? m.ph : "lobby",
+    t: num(m.t, 0), sky: SKIES[m.sky] ? m.sky : "day", bots: m.bots !== false};
+}
+function viewMatch(){
+  if (isHost()) return hostM;
+  const rec = records.get(hostId());
+  if (rec && rec.m && typeof rec.m === "object"){ lastHostM = rec.m; return sanitizeM(rec.m); }
+  return lastHostM ? sanitizeM(lastHostM) : hostM;
+}
+function startMatch(r, sky, botsOn){
+  hostM = {id: hostM.id + 1, r, ph: r === "free" ? "lobby" : "count", t: netNow(), sky, bots: botsOn};
+  manageBots(); publish(true);
+}
+function hostTick(){
+  if (!isHost()) return;
+  const m = hostM, now = netNow(), R = RULES[m.r];
+  if (m.ph === "count" && now - m.t >= 3500){ m.ph = "live"; m.t = now; publish(true); }
+  else if (m.ph === "live"){
+    let done = R.dur && now - m.t >= R.dur;
+    if (R.to) done = everyone().some(k => k.sc >= R.to);
+    if (done){ m.ph = "over"; m.t = now; publish(true); }
+  } else if (m.ph === "over" && now - m.t >= 20000){ m.ph = "lobby"; m.r = "free"; m.t = now; publish(true); }
+}
+let seenM = {id:-1, ph:""};
+function followMatch(){
+  const m = viewMatch();
+  if (m.id === seenM.id && m.ph === seenM.ph) return;
+  const fresh = m.id !== seenM.id;
+  seenM = {id: m.id, ph: m.ph};
+  if (!playing) return;
+  if (m.ph === "count" && fresh){
+    for (const k of [me, ...bots]){ k.sc = 0; k.ls = 0; k.pts = 0; k.streak = 0; }
+    contacts.clear(); $("resultsDlg").hidden = true;
+    if (me.st !== "f"){ respawn(me); }
+    showBanner("Get ready!", RULES[m.r].n, null, 3200); sfx.beep(false);
+    publish(true); updateHud();
+  } else if (m.ph === "live" && !fresh){ showBanner("PECHA SHURU!", RULES[m.r].n); sfx.beep(true); sfx.dhol(); }
+  else if (m.ph === "over" && !fresh) showResults(m);
+  else if (m.ph === "lobby" && fresh && m.id > 0) pushFeed(`Sky changed to ${SKIES[m.sky].n}`);
+  updateChrome();
+}
+function showResults(m){
+  const rows = everyone(), body = $("resBody"); body.textContent = "";
+  rows.forEach((k, i) => {
+    const tr = document.createElement("tr"); if (k === me) tr.className = "me";
+    const cells = [String(i + 1), null, k.sc, k.ls, k.pts];
+    cells.forEach((v, j) => {
+      const td = document.createElement("td");
+      if (j === 1){ const sw = document.createElement("i"); sw.style.background = col(k); td.append(sw, document.createTextNode(k === me ? k.name + " (you)" : k.name + (k.bot ? " (bot)" : ""))); }
+      else td.textContent = v;
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  const win = rows[0];
+  $("resWinner").textContent = win ? (win === me ? "You won! Your dor ruled the sky." : `${win.name} wins with ${win.pts} points.`) : "";
+  $("resTitle").textContent = RULES[m.r].n + " — over";
+  $("resAgain").hidden = !isHost();
+  $("resultsDlg").hidden = false;
+  if (win === me){ sfx.dhol(); showBanner("JEET GAYE!", "You won the match"); }
+}
+
+// publishing my record
+function myRecord(){
+  const rec = {v:5, n: me.name, j: myJoin, d: encD(me.d)};
+  if (playing) rec.k = kiteRec(me);
+  if (isHost()){ rec.b = bots.map(b => ({n: b.name, d: encD(b.d), k: kiteRec(b)})); rec.m = hostM; }
+  return rec;
+}
+function publish(force){
+  if (!net) return;
+  const now = performance.now(), gap = net.kind === "firebase" ? 150 : 90;
+  if (!force && now - lastPub < gap) return;
+  lastPub = now;
+  net.send(myRecord());
+}
+
+// ---------- controls ----------
+const held = {fly:false, kh:false, dh:false, left:false, right:false};
+let tunkaQueued = false, flyDownAt = 0;
+function setHeld(key, v){
+  if (held[key] === v) return;
+  held[key] = v;
+  if (key === "fly"){
+    if (v) flyDownAt = performance.now();
+    else if (performance.now() - flyDownAt < 190) tunkaQueued = true;
+  }
+  const btn = {fly:"b-fly", kh:"b-khainch", dh:"b-dheel", left:"b-left", right:"b-right"}[key];
+  $(btn)?.classList.toggle("on", v);
+}
+function bindHold(id, key){
+  const el = $(id);
+  el.addEventListener("pointerdown", e => { e.preventDefault(); sfx.init(); try { el.setPointerCapture(e.pointerId); } catch(_) {} setHeld(key, true); });
+  const off = () => setHeld(key, false);
+  el.addEventListener("pointerup", off); el.addEventListener("pointercancel", off); el.addEventListener("lostpointercapture", off);
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+bindHold("b-fly","fly"); bindHold("b-khainch","kh"); bindHold("b-dheel","dh"); bindHold("b-left","left"); bindHold("b-right","right");
+const KEYMAP = {ArrowUp:"fly", KeyW:"fly", ArrowDown:"kh", KeyS:"kh", Space:"dh", ShiftLeft:"dh", ShiftRight:"dh", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right"};
+const dialogOpen = () => ["makerDlg","matchDlg","shareDlg","resultsDlg"].some(id => !$(id).hidden);
+addEventListener("keydown", e => {
+  if (e.key === "Escape"){ for (const id of ["makerDlg","matchDlg","shareDlg","resultsDlg"]) if (!$(id).hidden){ $(id).hidden = true; if (id === "makerDlg") refreshMini(); } return; }
+  if (!playing || dialogOpen() || ["INPUT","SELECT"].includes(document.activeElement?.tagName)) return;
+  const k = KEYMAP[e.code]; if (!k) return;
+  e.preventDefault(); if (!e.repeat){ sfx.init(); setHeld(k, true); }
+});
+addEventListener("keyup", e => { const k = KEYMAP[e.code]; if (k) setHeld(k, false); });
+addEventListener("blur", () => { for (const k in held) setHeld(k, false); });
+cv.addEventListener("pointerdown", () => sfx.init());
+
+// ---------- saved profile ----------
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem("dorjung5") || localStorage.getItem("dorjung") || "{}") || {}; } catch(e) {}
+me.d = Array.isArray(saved.d) ? decD(saved.d) : {...DEF_D, c1: Number.isInteger(saved.c) ? clamp(saved.c, 0, 12) : Math.floor(Math.random()*12), pt: Number.isInteger(saved.p) ? clamp(saved.p, 0, 6) : 0};
+if (typeof saved.n === "string") $("name").value = cleanName(saved.n);
+if (SKIES[saved.sky]) localSky = saved.sky;
+function saveProfile(){ try { localStorage.setItem("dorjung5", JSON.stringify({n: $("name").value.trim(), d: encD(me.d), sky: localSky})); } catch(e) {} }
+
+// ---------- previews ----------
+function withCtx(g, fn){ const real = ctx; ctx = g; try { fn(); } finally { ctx = real; } }
+function previewKite(c, d, scale){
+  const g = c.getContext("2d");
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height);
+  g.setTransform(c.width/scale, 0, 0, c.width/scale, c.width/2, c.height*0.45);
+  withCtx(g, () => drawKite(makeKite({d, x:0, y:0, md:1, flut:0}), 1, false, [0, 0]));
+}
+function refreshMini(){ previewKite($("pv-mini"), me.d, 95); }
+function refreshMaker(){
+  previewKite($("pv-kite"), me.d, 110);
+  const c = $("pv-flier"), g = c.getContext("2d");
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height);
+  const s = c.width/90; g.setTransform(s,0,0,s,0,0);
+  drawFlier(45, 76, me.d, 52, 26, 0.95, g);
+  g.strokeStyle = "rgba(43,26,18,.6)"; g.lineWidth = .5; g.beginPath(); g.moveTo(52, 26); g.lineTo(88, 0); g.stroke();
+  $("m-pt").querySelectorAll("canvas").forEach((cc, i) => previewKite(cc, {...me.d, pt:i}, 90));
+  for (const [id, key] of [["m-c1","c1"],["m-c2","c2"],["m-tl","tl"],["m-kc","kc"],["m-sk","sk"],["m-hat","hat"],["m-wr","wr"],["m-pt","pt"]])
+    $(id).querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === me.d[key]));
+}
+function buildMaker(){
+  const pick = (key, v) => { me.d[key] = v; refreshMaker(); };
+  for (const [id, key, label] of [["m-c1","c1","Main colour"],["m-c2","c2","Second colour"],["m-tl","tl","Tail colour"],["m-kc","kc","Kurta colour"]])
+    PAL.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", `${label}: ${PAL_NAMES[i]}`); b.title = PAL_NAMES[i]; b.addEventListener("click", () => pick(key, i)); $(id).appendChild(b); });
+  SKINS.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", "Skin tone " + (i+1)); b.addEventListener("click", () => pick("sk", i)); $("m-sk").appendChild(b); });
+  for (const [id, key, list] of [["m-hat","hat",HATS],["m-wr","wr",WRISTS]])
+    list.forEach((n, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.addEventListener("click", () => pick(key, i)); $(id).appendChild(b); });
+  DESIGNS.forEach((n, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    const c = document.createElement("canvas"); c.width = 68; c.height = 76;
+    const s = document.createElement("span"); s.textContent = n;
+    b.append(c, s); b.addEventListener("click", () => pick("pt", i)); $("m-pt").appendChild(b);
+  });
+  const tab = flier => { $("tabKite").setAttribute("aria-selected", !flier); $("tabFlier").setAttribute("aria-selected", flier); $("paneKite").hidden = flier; $("paneFlier").hidden = !flier; };
+  $("tabKite").addEventListener("click", () => tab(false));
+  $("tabFlier").addEventListener("click", () => tab(true));
+}
+buildMaker();
+const closeMaker = () => { $("makerDlg").hidden = true; refreshMini(); saveProfile(); if (playing) publish(true); };
+$("openMaker").addEventListener("click", () => { refreshMaker(); $("makerDlg").hidden = false; $("makerDone").focus(); });
+$("makerDone").addEventListener("click", closeMaker);
+$("makerX").addEventListener("click", closeMaker);
+
+// ---------- home ----------
+for (const [id, opts] of [["skySel", true], ["matchSky", false]])
+  for (const k in SKIES){ const o = document.createElement("option"); o.value = k; o.textContent = (opts ? "Sky: " : "") + SKIES[k].n; $(id).appendChild(o); }
+$("skySel").value = localSky;
+$("skySel").addEventListener("change", () => { localSky = $("skySel").value; if (!net) hostM.sky = localSky; saveProfile(); });
+hostM.sky = localSky;
+for (const k in RULES){
+  const l = document.createElement("label"), i = document.createElement("input"), sp = document.createElement("span"), sm = document.createElement("small");
+  i.type = "radio"; i.name = "rule"; i.value = k; if (k === "time3") i.checked = true;
+  sp.textContent = RULES[k].n; sm.textContent = RULES[k].s; sp.appendChild(sm);
+  l.append(i, sp); $("rules").appendChild(l);
+}
+function linkRoom(){
+  if (NET_KIND !== "firebase" && NET_KIND !== "local") return "";
+  const q = new URLSearchParams(location.search);
+  return cleanCode(q.get("room") || "");
+}
+function setNote(t, err){ const n = $("netNote"); n.textContent = t; n.classList.toggle("err", !!err); }
+function homeNote(){
+  if (NET_KIND === "none") setNote("Online play is switched off in this copy. Practice with bots, or see the README to connect a server.");
+  else if (NET_KIND === "claude") setNote("Online here works with people you share this page with. The public website lets anyone join.");
+  else if (NET_KIND === "local") setNote("Test mode: online play links tabs in this browser.");
+  else setNote("Play online drops you into a public sky. Create room gives you a code for friends.");
+  const lr = linkRoom();
+  $("btnJoinLink").hidden = !lr; if (lr) $("btnJoinLink").textContent = `Join room ${lr}`;
+  const off = NET_KIND === "none";
+  for (const id of ["btnOnline","btnCreate","btnJoin","code"]) $(id).disabled = off;
+}
+let busy = false;
+function setBusy(b){ busy = b; for (const id of ["btnOnline","btnCreate","btnJoin","btnPractice","btnJoinLink"]) $(id).disabled = b || (NET_KIND === "none" && id !== "btnPractice"); }
+async function startGame(kind, code){
+  if (busy) return;
+  sfx.init();
+  me.name = cleanName($("name").value || "Player " + Math.floor(Math.random()*90 + 10));
+  saveProfile();
+  let n = null;
+  if (kind !== "practice"){
+    setBusy(true); setNote("Connecting to the sky…");
+    try {
+      if (NET_KIND === "local") n = await connectLocal(code || "public");
+      else if (NET_KIND === "firebase") n = await withTimeout(connectFirebase(code || await firebasePublicRoom()), 20000, "The server did not answer.");
+      else if (NET_KIND === "claude") n = await connectClaude(code ? "dj-" + code : null);
+    } catch(e){
+      setBusy(false); setNote((e && e.message ? e.message : "Could not connect.") + " You can still practise with bots.", true); return;
+    }
+    setBusy(false);
+  }
+  net = n; records.clear(); remotes.clear(); contacts.clear();
+  for (const b of bots) b.id = "x";
+  bots = []; lastHostM = null; wasHost = true;
+  myJoin = netNow();
+  hostM = {id:0, r:"free", ph:"lobby", t:myJoin, sky: localSky, bots:true};
+  seenM = {id:0, ph:"lobby"};
+  for (const k of ["sc","ls","pts","streak","cn"]) me[k] = 0;
+  playing = true; manageBots(); syncOrigin(); respawn(me);
+  $("home").hidden = true; $("pad-l").hidden = false; $("pad-r").hidden = false; $("keys").hidden = false;
+  updateChrome(); setStatus(); updateHud();
+  pushFeed(n ? `${me.name} joined ${roomLabel().toLowerCase()}` : `${me.name}'s kite is up!`);
+  publish(true);
+  if (n && code && NET_KIND === "firebase"){ try { const u = new URL(location.href); u.searchParams.set("room", code); history.replaceState(null, "", u); } catch(e) {} }
+  if (n && kind === "create") openShare();
+}
+function leaveGame(){
+  if (net){ try { net.leave(); } catch(e) {} }
+  net = null; records.clear(); remotes.clear(); contacts.clear();
+  playing = false; for (const k in held) setHeld(k, false);
+  hostM = {id:0, r:"free", ph:"lobby", t:Date.now(), sky: localSky, bots:true}; seenM = {id:0, ph:"lobby"};
+  bots = []; manageBots();
+  for (const id of ["pad-l","pad-r","keys","resultsDlg","matchDlg","shareDlg"]) $(id).hidden = true;
+  $("home").hidden = false;
+  try { const u = new URL(location.href); if (u.searchParams.has("room")){ u.searchParams.delete("room"); history.replaceState(null, "", u); } } catch(e) {}
+  homeNote(); updateChrome(); setStatus(); updateHud();
+}
+$("homeForm").addEventListener("submit", e => { e.preventDefault(); startGame("practice"); });
+$("btnOnline").addEventListener("click", () => startGame("online"));
+$("btnCreate").addEventListener("click", () => startGame("create", newCode()));
+$("btnJoin").addEventListener("click", () => {
+  const c = cleanCode($("code").value);
+  if (c.length < 3){ setNote("Type the room code your friend sent you.", true); $("code").focus(); return; }
+  startGame("join", c);
+});
+$("code").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); $("btnJoin").click(); } });
+$("btnJoinLink").addEventListener("click", () => startGame("join", linkRoom()));
+$("leaveBtn").addEventListener("click", leaveGame);
+
+// ---------- header chrome, share, match ----------
+function updateChrome(){
+  $("leaveBtn").hidden = !playing;
+  $("roomBtn").hidden = !playing || !net;
+  $("roomBtn").textContent = net ? (roomLabel() === "Public sky" ? "Public sky" : "Invite · " + net.room.replace(/^dj-/, "")) : "";
+  $("matchBtn").hidden = !playing;
+  updateMatchBtn();
+}
+function updateMatchBtn(){
+  if (!playing) return;
+  const m = viewMatch(), R = RULES[m.r], b = $("matchBtn"), now = netNow();
+  let t;
+  if (m.ph === "count") t = "Starting…";
+  else if (m.ph === "live") t = R.dur ? "⏱ " + fmtTime(R.dur - (now - m.t)) : `First to ${R.to} cuts`;
+  else if (m.ph === "over") t = "Results";
+  else t = isHost() ? "Start match" : "Free fly";
+  if (b.textContent !== t) b.textContent = t;
+  b.classList.toggle("hot", m.ph === "live" || m.ph === "count");
+  $("boardTitle").textContent = m.ph === "live" || m.ph === "count" ? R.n : "Scoreboard";
+}
+function openShare(){
+  if (!net) return;
+  const code = net.room.replace(/^dj-/, ""), pub = roomLabel() === "Public sky";
+  let link = "";
+  if (NET_KIND === "firebase"){ try { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("room", code); link = u.toString(); } catch(e) {} }
+  $("shareCode").textContent = pub ? "PUBLIC" : code;
+  $("shareLink").hidden = !link; $("shareLink").textContent = link;
+  $("shareText").textContent = pub ? "You are in the public sky. Friends tap Play online to land in a public sky, or create a room to fly with just them."
+    : link ? "Send the link, or the code. Friends tap Join and type it in." : "Friends open this same Dor Jung page, tap Join and type this code.";
+  const msg = pub ? `Come fly kites with me on Dor Jung! ${link || ""}` : `Kite fight on Dor Jung! Room code: ${code} ${link}`;
+  $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent(msg.trim());
+  $("shareCopy").onclick = async () => { try { await navigator.clipboard.writeText(msg.trim()); $("shareCopy").textContent = "Copied!"; } catch(e) { $("shareCopy").textContent = "Select the code above"; } setTimeout(() => $("shareCopy").textContent = "Copy invite", 1800); };
+  $("shareDlg").hidden = false;
+}
+$("roomBtn").addEventListener("click", openShare);
+$("shareX").addEventListener("click", () => $("shareDlg").hidden = true);
+$("matchBtn").addEventListener("click", () => {
+  const m = viewMatch();
+  if (m.ph === "over"){ showResults(m); return; }
+  const host = isHost();
+  $("matchInfo").textContent = host ? "You are the host. Pick the rules for everyone in this sky." : `${hostName()} is the host and picks the match. Current: ${RULES[m.r].n}, ${SKIES[m.sky].n}.`;
+  for (const el of [...$("matchForm").querySelectorAll("input,select"), $("matchStart")]) el.disabled = !host;
+  $("matchSky").value = m.sky; $("matchBots").checked = m.bots !== false;
+  $("matchStart").textContent = host ? "Start" : "Only the host can start";
+  $("matchDlg").hidden = false;
+});
+$("matchClose").addEventListener("click", () => $("matchDlg").hidden = true);
+$("matchForm").addEventListener("submit", e => {
+  e.preventDefault(); if (!isHost()) return;
+  const r = $("matchForm").querySelector("input[name=rule]:checked")?.value || "free";
+  localSky = $("matchSky").value; saveProfile();
+  startMatch(r, localSky, $("matchBots").checked);
+  $("matchDlg").hidden = true;
+});
+$("resClose").addEventListener("click", () => $("resultsDlg").hidden = true);
+$("resAgain").addEventListener("click", () => { $("resultsDlg").hidden = true; if (isHost()){ const m = hostM; startMatch(lastRule || "time3", m.sky, m.bots); } });
+let lastRule = "time3";
+$("rules").addEventListener("change", e => { if (e.target.value && e.target.value !== "free") lastRule = e.target.value; });
+
+// ---------- bots ----------
+function botThink(b, dt, others){
+  b.think -= dt; b.act -= dt;
+  if (b.think <= 0){
+    b.think = 1.6 + Math.random()*1.8;
+    const prey = others.filter(o => o !== b && o.st === "f");
+    if (prey.length && Math.random() < .55){
+      const o = prey[Math.floor(Math.random()*prey.length)];
+      const t = .45 + Math.random()*.3;
+      b.tx = o.ox + (o.x - o.ox)*t + (Math.random()-.5)*160; b.ty = clamp(o.oy + (o.y - o.oy)*t - 60, 100, ROOF - 200);
+    } else { b.tx = 150 + Math.random()*1300; b.ty = 120 + Math.random()*420; }
+  }
+  if (b.act > 0) return;
+  b.act = .15 + Math.random()*.2;
+  const want = Math.atan2(b.tx - b.x, -(b.ty - b.y)), diff = wrapA(want - b.h);
+  const far = Math.hypot(b.tx - b.x, b.ty - b.y) > 80;
+  const inp = {fly:false, kh:false, dh:false, turn: Math.abs(diff) > .25 ? Math.sign(diff) : diff*2, tunka:false};
+  const c = [...contacts.values()].find(c => c.a === b || c.b === b);
+  if (c){
+    const o = c.a === b ? c.b : c.a;
+    if (Math.random() < b.skill){ if (b.y < o.y - 20) inp.dh = true; else if (b.stamina > .1) inp.kh = true; else inp.fly = true; }
+  } else if (b.y > ROOF - 220){ inp.turn = Math.sign(-b.h) || 0; inp.fly = Math.abs(b.h) < .6; }
+  else if (Math.abs(diff) < .35 && far){ if (b.stamina > .6 && Math.random() < .25) inp.kh = true; else inp.fly = true; }
+  if (b.L > 950) inp.dh = false;
+  if (Math.random() < .03) inp.tunka = true;
+  b.inp = inp;
+}
+
+// ---------- main loop ----------
+let last = performance.now(), frameN = 0, botAcc = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  const m = viewMatch();
+  skyNow = playing ? m.sky : localSky;
+  if (roofSky !== skyNow) buildRoofs(skyNow);
+  const wind = windAt(netNow(), skyNow);
+  frameN = (frameN + 1) % 20;
+  if (frameN === 0){ $("s-wind").textContent = (wind >= 0 ? "→ " : "← ") + Math.round(Math.abs(wind)*0.6) + " km/h"; updateMatchBtn(); }
+  hostTick(); followMatch();
+  if ((botAcc += dt) > 1){ botAcc = 0; if (net) manageBots(); }
+  if (playing){
+    const turn = (held.right ? 1 : 0) - (held.left ? 1 : 0);
+    animateHands(dt, me.st === "f" ? me.md : 0, turn); syncOrigin();
+    if (me.st === "f"){
+      const tunka = tunkaQueued; tunkaQueued = false;
+      if (tunka){ hand.jerk = 1; sfx.tunka(); }
+      steer(me, {fly: held.fly, kh: held.kh, dh: held.dh, turn, tunka}, dt, wind);
+    } else if (now >= me.respawnAt){ respawn(me); publish(true); }
+    publish(false);
+    $("s-dor").textContent = Math.round(me.L/10) + " m";
+    const fill = $("stam"); fill.style.width = (me.stamina*100).toFixed(0) + "%";
+    fill.style.background = me.stamina < .2 ? "#EF4444" : "#F59E0B";
+  }
+  const all = flying();
+  for (const b of bots){
+    if (b.st === "f"){ botThink(b, dt, all); steer(b, b.inp, dt, wind); b.inp.tunka = false; }
+    else if (now >= b.respawnAt) respawn(b);
+  }
+  for (const r of remotes.values()) if (r.st === "f"){
+    const f = Math.min(1, dt*12);
+    r.x += (r.tx - r.x)*f; r.y += (r.ty - r.y)*f;
+    r.h = wrapA(r.h + wrapA(r.th - r.h)*f); r.ang = r.h; r.flut += dt;
+    if (r.grace > 0) r.grace -= dt;
+  }
+  doContacts(dt, wind);
+  const fallers = [];
+  if (playing && me.st !== "f") fallers.push(me);
+  for (const b of bots) if (b.st !== "f") fallers.push(b);
+  for (const r of remotes.values()) if (r.st !== "f") fallers.push(r);
+  for (const k of fallers) stepFalling(k, dt, wind);
+  tryLoot(fallers, wind);
+  sfx.frame(dt, wind, me, myPecha, skyNow);
+
+  // draw: sky, rooftops, other fliers and their lines, kites, then weather and your hands
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawSky(dt, wind, skyNow, now);
+  if (roofLayer) ctx.drawImage(roofLayer, 0, 0);
+  ctx.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.ox,dpr*view.oy);
+  drawLights(now);
+  const live = flying(), others = [...bots, ...remotes.values()];
+  const far = skyNow === "fog" ? 0.7 : 1;
+  for (const k of others) drawFlier(k.ox, ROOF + 32, k.d, k.ox + 4, HAND_Y);
+  for (const k of live) if (k !== me) drawThread(k, wind);
+  for (const k of fallers) drawFalling(k, wind);
+  for (const k of live) if (k !== me) drawKite(k, far);
+  if (playing && me.st === "f"){ drawThread(me, wind, toWorld(hand.x, hand.y - 18*hand.u)); drawKite(me); }
+  for (const c of contacts.values()){
+    if (c.last > 0.05) continue;
+    const [x,y] = c.p, mine = c.a === me || c.b === me;
+    let rc = "#F59E0B";
+    if (mine){ const myP = c.a === me ? c.pa : c.pb, thP = c.a === me ? c.pb : c.pa; rc = myP >= thP ? "#22C55E" : "#EF4444"; }
+    const pulse = 16 + Math.sin(now/90)*3;
+    ctx.lineWidth = 3; ctx.strokeStyle = rc; ctx.beginPath(); ctx.arc(x, y, pulse, 0, Math.PI*2); ctx.stroke();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(x, y, pulse + 4, 0, Math.PI*2); ctx.stroke();
+    const bw = 64;
+    for (const [k, wear, row] of [[c.a, c.wa, 0], [c.b, c.wb, 1]]){
+      const yy = y + 26 + row*10;
+      ctx.fillStyle = "rgba(43,26,18,.75)"; ctx.fillRect(x - bw/2 - 2, yy - 2, bw + 4, 8);
+      ctx.fillStyle = col(k); ctx.fillRect(x - bw/2, yy, bw*clamp(wear, 0, 1), 4);
+    }
+    ctx.font = "800 16px 'Baloo 2', system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = skyNow === "night" ? "#FFF8E8" : "#2B1A12";
+    ctx.fillText(mine ? (rc === "#22C55E" ? "PECHA! Cutting" : "PECHA! Being cut") : "PECHA!", x, y - 26);
+  }
+  for (let i = sparks.length - 1; i >= 0; i--){
+    const s = sparks[i]; s.life -= dt; if (s.life <= 0){ sparks.splice(i,1); continue; }
+    s.x += s.vx*dt; s.y += s.vy*dt; s.vy += 300*dt;
+    ctx.strokeStyle = `rgba(255,214,90,${s.life*2})`; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx*.03, s.y - s.vy*.03); ctx.stroke();
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawWeather(dt, now, wind);
+  if (playing){
+    drawForeground(now, dt);
+    if (m.ph === "count"){
+      const n = Math.max(1, Math.ceil((3500 - (netNow() - m.t))/1000));
+      ctx.font = `800 ${Math.round(120*hand.u)}px 'Baloo 2', system-ui, sans-serif`; ctx.textAlign = "center";
+      ctx.lineWidth = 6; ctx.strokeStyle = "#2B1A12"; ctx.fillStyle = "#F59E0B";
+      ctx.strokeText(String(n), cw/2, ch*0.55); ctx.fillText(String(n), cw/2, ch*0.55);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+setInterval(() => { updateHud(); setStatus(); }, 1000);
+addEventListener("resize", resize);
+new ResizeObserver(resize).observe($("stage"));
+addEventListener("pagehide", () => { if (net) try { net.leave(); } catch(e) {} });
+resize(); manageBots(); refreshMini(); homeNote(); updateChrome(); setStatus(); updateHud();
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

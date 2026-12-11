@@ -1,0 +1,1 @@
+{"rules":{"rooms":{"$room":{".validate":"$room.matches(/^[a-z0-9-]{3,24}$/)","p":{".read":"auth != null","$uid":{".write":"auth != null && auth.uid === $uid"}}}}}}
