@@ -21,7 +21,7 @@
   color-scheme:light;
 }
 html,body{height:100%}
-body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{height:100dvh;margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-block:7px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));background:var(--ink);color:var(--hud-fg);--claude-color:var(--hud-fg);--claude-background:rgba(255,248,232,.12);--claude-radius:10px;--claude-height:32px;--claude-font-family:var(--body);z-index:4}
 .brand{font-family:var(--display);font-weight:800;font-size:22px;line-height:1;margin-right:4px;color:var(--saffron)}
 .stat{display:flex;align-items:center;gap:6px;background:rgba(255,248,232,.1);padding:5px 9px;border-radius:9px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -144,6 +144,31 @@ td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 .link{font-size:13px;word-break:break-all;background:#FFFDF6;border:1.5px solid #CDB89A;border-radius:10px;padding:8px 10px;margin-bottom:12px;user-select:all;-webkit-user-select:all}
 a.btn{text-decoration:none;display:inline-block;text-align:center}
 @media (max-width:760px){.board{display:none}.keys{display:none}.stat.opt{display:none}.brand{font-size:19px}.status{display:none}}
+@media (max-height:520px){
+  .bar{padding-block:3px;gap:4px}.brand{display:none}.stat{padding:3px 7px;font-size:12px}.stat b{font-size:13px}
+  .stat.opt,.status,#zoomIn,#zoomOut,.board,.keys{display:none}
+  .iconbtn{height:28px;min-width:28px;padding:0 8px;font-size:12px}
+  .steer{width:54px;height:54px;font-size:22px}.act{min-width:78px;height:40px;font-size:15px}
+  #b-fly{width:80px;height:86px;font-size:19px}
+  .pcard{top:4px;padding:5px 9px;width:min(300px,56%)}.pcard b{font-size:14px}.pcard small{font-size:11px;margin-bottom:3px}
+  .feed{max-width:34%}.feed div{font-size:12px;padding:3px 8px}
+  .card{padding:12px 16px}.card h1{font-size:30px}
+  #homeForm p,#homeForm details,#homeForm .lbl,#homeForm .sep{display:none}
+  #homeForm .go{font-size:18px;padding:6px}.btn{padding:7px 12px;font-size:14px}
+  .me-row{margin-bottom:8px}.me-row canvas{width:44px;height:48px}
+  .card input[type=text],.card select{padding:6px 10px;margin-bottom:8px;font-size:15px}
+  .grid2{margin-bottom:8px}.join{margin-bottom:2px}.note{margin-top:4px;font-size:11.5px}
+  .overlay{padding:8px;align-items:start}
+  .hero{padding:14px 12px 40px}.hero h1{font-size:64px;-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink)}
+  .hero .tag{margin:8px 0 4px;font-size:18px}.hero .sub{font-size:13px;margin-bottom:12px}.hero .facts{display:none}
+  .hero .cta .go{font-size:22px;padding:8px 20px;min-width:180px}
+}
+.gate{display:none;position:absolute;inset:0;z-index:6;background:rgba(43,26,18,.94);color:#FFF8E8;place-items:center;text-align:center;padding:24px}
+.gate b{display:block;font:800 28px var(--display);color:var(--saffron);margin:10px 0 6px}
+.gate span{font-size:15px;opacity:.9}
+.gate svg{animation:rot 2.4s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
+@media (orientation: portrait) and (max-width:700px){body.playing .gate{display:grid}}
 @media (pointer: fine){.steer{width:52px;height:52px;font-size:20px}.act{height:42px;min-width:84px;font-size:15px}#b-fly{width:84px;height:92px;font-size:19px}}
 @media (pointer: coarse){.keys{display:none}}
 @media (prefers-reduced-motion: reduce){.banner.show .big,.feed div{animation:none}}
@@ -209,6 +234,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
   <button class="iconbtn" id="zoomIn" type="button" hidden aria-label="Zoom in" title="Zoom in ( ] )">+</button>
   <button class="iconbtn" id="matchBtn" type="button" hidden>Free fly</button>
   <button class="iconbtn" id="roomBtn" type="button" hidden>Invite</button>
+  <button class="iconbtn" id="fsBtn" type="button" hidden aria-label="Full screen" title="Full screen">⛶</button>
   <button class="iconbtn" id="snd" type="button" aria-label="Sound on" title="Sound on/off">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path id="snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
   </button>
@@ -233,6 +259,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
     <button id="b-fly" type="button"><span>Udao<small>tap: tunka</small></span></button>
   </div>
 
+  <div class="gate" id="gate"><div><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><b>Turn your phone sideways</b><span>Dor Jung is played in landscape. Rotate to keep flying.</span></div></div>
   <div class="pcard" id="pcard" hidden><b id="pc-t">PECHA!</b><small id="pc-s"></small>
     <div class="pbar"><span>Your line</span><i><em id="pc-me"></em></i></div>
     <div class="pbar th"><span>Their line</span><i><em id="pc-th"></em></i></div></div>
@@ -478,6 +505,7 @@ function windAt(t, sky){
 }
 
 // ---------- view ----------
+const DVW = 1400, DVH = 880;   // the part of the sky every screen shows at least
 let dpr = 1, cw = 0, ch = 0, zoom = 1, camS = 0, camCx = W/2, view = {s:1, ox:0, oy:0, s0:1, bx:0}, roofLayer = null, roofSky = "", frontRoofs = [];
 function setZoom(z){ zoom = clamp(z, .4, 1.3); }
 function resize(){
@@ -485,19 +513,21 @@ function resize(){
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   cw = Math.max(1, r.width); ch = Math.max(1, r.height);
   cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
-  const s = Math.min(cw/W, ch/H);
-  view.s0 = s; view.bx = (cw - W*s)/2; view.s = camS = s*zoom; view.ox = view.bx; view.oy = ch - H*s; camCx = W/2;
+  const s = Math.min(cw/DVW, ch/DVH);
+  view.s0 = s; view.bx = cw/2 - (W/2)*s; view.s = camS = s*zoom; view.ox = view.bx; view.oy = ch - H*s; camCx = W/2;
   buildRoofs(skyNow); handBox();
 }
 function updateCamera(dt){
-  const s0 = view.s0, pad = 120;
-  let x0 = 0, x1 = W, top = 0, wide = false;
-  const take = k => { if (k.x - pad < x0){ x0 = k.x - pad; wide = true; } if (k.x + pad > x1){ x1 = k.x + pad; wide = true; } top = Math.min(top, k.y - pad - 40); };
+  const s0 = view.s0*zoom, pad = 80;
+  const dx0 = W/2 - DVW/2, dx1 = W/2 + DVW/2, dtop = H - DVH;
+  let x0 = dx0, x1 = dx1, top = dtop;
+  const take = k => { x0 = Math.min(x0, k.x - pad); x1 = Math.max(x1, k.x + pad); top = Math.min(top, k.y - 160); };
   if (playing && me.st === "f") take(me);
   for (const b of bots) if (b.st === "f") take(b);
   for (const r of remotes.values()) if (r.st === "f") take(r);
-  const fit = Math.min(s0, cw/(x1 - x0), ch/(H - top));
-  const tS = clamp(fit, s0*0.22, s0) * zoom, tC = wide ? (x0 + x1)/2 : W/2;
+  const fit = Math.min(view.s0, cw/(x1 - x0), ch/(H - top));
+  const tS = clamp(fit, view.s0*0.22, view.s0) * zoom;
+  const vw = cw/tS, tC = (x0 >= W/2 - vw/2 && x1 <= W/2 + vw/2) ? W/2 : (x0 + x1)/2;
   if (!camS) camS = tS;
   const rate = tS < camS ? 4 : 1.2;
   camS += (tS - camS)*Math.min(1, dt*rate); camCx += (tC - camCx)*Math.min(1, dt*2.5);
@@ -1083,7 +1113,7 @@ function drawFalling(k, wind){
 // ---------- your hands, charkhi and rooftop ----------
 const hand = {x:0, y:0, lx:0, ly:0, u:1, cx:0, tcx:0, top:0, bot:1, mid:0, span:1, phase:0, jerk:0, rot:0, open:false};
 function handBox(){
-  const u = clamp(Math.min(cw, ch)/760, .55, 1.3);
+  const u = clamp(Math.min(cw, ch)/760, .3, 1.3);
   Object.assign(hand, {u, top: ch - 300*u, bot: ch - 110*u});
   hand.mid = (hand.top + hand.bot)/2; hand.span = hand.bot - hand.top;
   slotTarget();
@@ -1580,6 +1610,21 @@ addEventListener("keyup", e => { const k = KEYMAP[e.code]; if (k) setHeld(k, fal
 addEventListener("blur", () => { for (const k in held) setHeld(k, false); });
 cv.addEventListener("pointerdown", () => sfx.init());
 
+// ---------- full screen (helps phones) ----------
+const canFull = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+function goFull(){
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    const el = document.documentElement, r = el.requestFullscreen || el.webkitRequestFullscreen;
+    const pr = r && r.call(el);
+    const lock = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {}); } catch(e) {} };
+    if (pr && pr.then) pr.then(lock, () => {}); else lock();
+  } catch(e) {}
+}
+function exitFull(){ try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch(e) {} }
+$("fsBtn").hidden = !canFull;
+$("fsBtn").addEventListener("click", () => { if (document.fullscreenElement || document.webkitFullscreenElement) exitFull(); else goFull(); });
+
 // ---------- saved profile ----------
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem("dorjung5") || localStorage.getItem("dorjung") || "{}") || {}; } catch(e) {}
@@ -1691,6 +1736,7 @@ function setBusy(b){ busy = b; for (const id of ["btnOnline","btnCreate","btnJoi
 async function startGame(kind, code){
   if (busy) return;
   sfx.init();
+  if (matchMedia("(pointer: coarse)").matches) goFull();
   me.name = cleanName($("name").value || "Player " + Math.floor(Math.random()*90 + 10));
   saveProfile();
   let n = null;
@@ -1712,7 +1758,7 @@ async function startGame(kind, code){
   hostM = {id:0, r:"free", ph:"lobby", t:myJoin, sky: localSky, bots:true};
   seenM = {id:0, ph:"lobby"};
   for (const k of ["sc","ls","pts","streak","cn"]) me[k] = 0;
-  playing = true; manageBots(); syncOrigin(); respawn(me);
+  playing = true; document.body.classList.add("playing"); manageBots(); syncOrigin(); respawn(me);
   $("home").hidden = true; $("pad-l").hidden = false; $("pad-r").hidden = false; $("keys").hidden = false;
   updateChrome(); setStatus(); updateHud();
   pushFeed(n ? `${me.name} joined ${roomLabel().toLowerCase()}` : `${me.name}'s kite is up!`);
@@ -1725,7 +1771,7 @@ function leaveGame(){
   netBad = "";
   if (net){ try { net.leave(); } catch(e) {} }
   net = null; records.clear(); remotes.clear(); contacts.clear(); knownHumans.clear();
-  playing = false; for (const k in held) setHeld(k, false);
+  playing = false; document.body.classList.remove("playing"); for (const k in held) setHeld(k, false);
   hostM = {id:0, r:"free", ph:"lobby", t:Date.now(), sky: localSky, bots:true}; seenM = {id:0, ph:"lobby"};
   bots = []; manageBots();
   for (const id of ["pad-l","pad-r","keys","resultsDlg","matchDlg","shareDlg","tutDlg","pcard"]) $(id).hidden = true;
@@ -1818,7 +1864,7 @@ function botThink(b, dt, others){
       const o = pool[Math.floor(Math.random()*pool.length)];
       const t = .45 + Math.random()*.3;
       b.tx = o.ox + (o.x - o.ox)*t + (Math.random()-.5)*160; b.ty = clamp(o.oy + (o.y - o.oy)*t - 60, -500, ROOF - 200);
-    } else { b.tx = Math.random() < .2 ? -600 + Math.random()*2800 : 150 + Math.random()*1300; b.ty = -350 + Math.random()*800; }
+    } else { b.tx = Math.random() < .15 ? -500 + Math.random()*2600 : 250 + Math.random()*1100; b.ty = Math.random() < .2 ? -300 + Math.random()*400 : 200 + Math.random()*350; }
   }
   if (b.act > 0) return;
   b.act = .15 + Math.random()*.2;
@@ -1983,4 +2029,5 @@ if (linkRoom()) enterHome();   // invited by a link: skip the welcome page
 requestAnimationFrame(frame);
 })();
 </script>
+
 </body></html>
