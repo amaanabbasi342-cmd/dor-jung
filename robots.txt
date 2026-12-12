@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dor-jung.vercel.app/sitemap.xml
