@@ -382,7 +382,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
       <div class="rules" id="rules"></div>
       <span class="lbl">Sky</span>
       <select id="matchSky" aria-label="Sky"></select>
-      <label class="check"><input type="checkbox" id="matchBots" checked> Fill the sky with bots when fewer than 4 are flying</label>
+      <label class="check" hidden style="display:none"><input type="checkbox" id="matchBots" checked></label>
       <button class="go" type="submit" id="matchStart">Start</button>
     </form>
   </div>
@@ -967,7 +967,7 @@ function setStatus(){
   let t;
   if (!playing) t = "Menu";
   else if (!net) t = "Practice · " + SKIES[skyNow].n;
-  else t = `${roomLabel()} · ${humans + 1} flying`;
+  else t = netBad ? "⚠ " + netBad : `${roomLabel()} · ${humans + 1} flying`;
   $("status").textContent = t;
 }
 const roomLabel = () => !net ? "Practice" : (net.room === "main" || /^public-/.test(net.room)) ? "Public sky" : "Room " + net.room.replace(/^dj-/, "");
@@ -1348,19 +1348,29 @@ async function firebasePublicRoom(){
 async function connectFirebase(room){
   const f = await firebaseLib(), m = f.m;
   const base = m.ref(f.db, `rooms/${room}/p`), mine = m.child(base, f.uid);
-  await m.onDisconnect(mine).remove();
+  try {
+    await withTimeout(m.onDisconnect(mine).remove(), 10000, "The server did not answer.");
+    await withTimeout(m.set(mine, {v:5, n:"", j:0}), 10000, "The server did not answer.");
+    await withTimeout(m.get(base), 10000, "The server did not answer.");
+  } catch(e){
+    const msg = String((e && (e.code || e.message)) || e);
+    if (/permission/i.test(msg)) throw new Error("The server rules are blocking play. In Firebase open Realtime Database, then Rules, paste the text from the file database.rules.json and click Publish.");
+    throw e;
+  }
   const feed = s => { if (s.key !== f.uid) onNetChange(s.key, s.val()); };
-  const offs = [m.onChildAdded(base, feed), m.onChildChanged(base, feed), m.onChildRemoved(base, s => { if (s.key !== f.uid) onNetChange(s.key, null); })];
+  const bad = e => { netBad = /permission/i.test(String((e && (e.code || e.message)) || e)) ? "Server rules block reading" : "Connection error"; setStatus(); };
+  const offs = [m.onChildAdded(base, feed, bad), m.onChildChanged(base, feed, bad), m.onChildRemoved(base, s => { if (s.key !== f.uid) onNetChange(s.key, null); }, bad)];
   return {kind:"firebase", id: f.uid, room, now: f.now,
     send(rec){
       const clean = JSON.parse(JSON.stringify(rec, (k, v) => (typeof v === "number" && !isFinite(v)) ? 0 : v));
-      m.set(mine, clean).catch(e => syncError(e));
+      m.set(mine, clean).then(() => { if (netBad){ netBad = ""; setStatus(); } }, e => syncError(e));
     },
     leave(){ offs.forEach(o => o()); m.remove(mine).catch(() => {}); m.onDisconnect(mine).cancel().catch(() => {}); }};
 }
-let lastSyncErr = 0;
+let lastSyncErr = 0, netBad = "";
 function syncError(e){
   try { console.error("Dor Jung sync error", e); } catch(_) {}
+  netBad = /permission/i.test(String((e && (e.code || e.message)) || e)) ? "Server rules block writing" : "Sync problem"; setStatus();
   if (performance.now() - lastSyncErr > 15000){ lastSyncErr = performance.now(); pushFeed("Sync problem: " + ((e && (e.code || e.message)) || "unknown") + ". Others may not see you."); }
 }
 function withTimeout(p, ms, msg){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg || "Timed out")), ms))]); }
@@ -1448,7 +1458,7 @@ function manageBots(){
   let want = 0;
   if (host){
     const m = hostM;
-    want = !playing ? 3 : m.bots === false ? 0 : clamp(4 - humans.length, 0, 3);
+    want = (!playing || !net) ? 3 : 0;   // bots only at the menu and in practice; online rooms are real players
   }
   while (bots.length > want){ const b = bots.pop(); for (const [ck, c] of contacts) if (c.a === b || c.b === b) contacts.delete(ck); }
   while (bots.length < want) bots.push(makeBot(bots.length));
@@ -1712,6 +1722,7 @@ async function startGame(kind, code){
   if (n && kind === "create") openShare();
 }
 function leaveGame(){
+  netBad = "";
   if (net){ try { net.leave(); } catch(e) {} }
   net = null; records.clear(); remotes.clear(); contacts.clear(); knownHumans.clear();
   playing = false; for (const k in held) setHeld(k, false);
