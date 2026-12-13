@@ -22,7 +22,7 @@
 }
 html,body{height:100%}
 body{height:100dvh;margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-block:7px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));background:var(--ink);color:var(--hud-fg);--claude-color:var(--hud-fg);--claude-background:rgba(255,248,232,.12);--claude-radius:10px;--claude-height:32px;--claude-font-family:var(--body);z-index:4}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;min-height:46px;padding-block:7px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));background:var(--ink);color:var(--hud-fg);--claude-color:var(--hud-fg);--claude-background:rgba(255,248,232,.12);--claude-radius:10px;--claude-height:32px;--claude-font-family:var(--body);z-index:4}
 .brand{font-family:var(--display);font-weight:800;font-size:22px;line-height:1;margin-right:4px;color:var(--saffron)}
 .stat{display:flex;align-items:center;gap:6px;background:rgba(255,248,232,.1);padding:5px 9px;border-radius:9px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat b{font-size:15px}
@@ -33,6 +33,36 @@ body{height:100dvh;margin:0;background:var(--sky);color:var(--ink);font-family:v
 .dot{width:8px;height:8px;border-radius:50%;background:#9CA3AF}
 .dot.on{background:#34D399}
 .iconbtn{background:rgba(255,248,232,.12);color:var(--hud-fg);border:0;border-radius:9px;height:32px;min-width:32px;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 13px var(--body);white-space:nowrap}
+.page{position:absolute;inset:0;z-index:6;overflow:auto;background:linear-gradient(180deg,#2E8BDB 0%,#86C5EE 55%,#F6E2B5 100%);padding:16px 14px 48px;box-sizing:border-box;-webkit-user-select:text;user-select:text}
+.pg{max-width:980px;margin:0 auto;color:var(--ink)}
+.pg h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:8px 0 6px;color:#fff;text-shadow:0 2px 12px rgba(20,60,110,.55)}
+.pg .lead{color:#FFF8E8;font-size:clamp(15px,2vw,17px);line-height:1.5;margin:0 0 16px;max-width:640px;text-shadow:0 1px 8px rgba(20,60,110,.6)}
+.pgtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.mcard{background:var(--paper);border:2px solid var(--ink);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 5px 0 var(--ink);text-align:left;padding:0;font:inherit;color:var(--ink);transition:transform .1s}
+.mcard:hover{transform:translateY(-2px)}.mcard:focus-visible{outline:3px solid var(--saffron);outline-offset:3px}
+.mcard .art{height:84px;display:grid;place-items:center;font-size:42px;border-bottom:2px solid var(--ink)}
+.mcard .bd{padding:12px 14px 14px}.mcard h3{font-family:var(--display);font-weight:800;font-size:22px;margin:0 0 2px}
+.mcard .tg{display:inline-block;font:700 11px var(--body);letter-spacing:.07em;text-transform:uppercase;background:var(--ink);color:#FFF8E8;border-radius:99px;padding:3px 9px;margin-bottom:6px}
+.mcard p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.panel{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:16px 18px;margin:12px 0;box-shadow:0 4px 0 var(--ink)}
+.panel h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0 0 8px;color:var(--brick)}
+.panel ul{margin:0;padding-left:20px;line-height:1.6;font-size:15px}.panel p{margin:0 0 8px;line-height:1.55;font-size:15px}
+.mhero{border:2px solid var(--ink);border-radius:20px;padding:22px 20px;color:var(--ink);box-shadow:0 5px 0 var(--ink);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mhero .big{font-size:60px;line-height:1}.mhero h1{color:var(--ink);text-shadow:none;margin:0}.mhero p{margin:6px 0 0;font-size:16px;line-height:1.5;max-width:560px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 14px}
+table.ktab{width:100%;border-collapse:collapse;font-size:15px}table.ktab td{padding:7px 6px;border-bottom:1px solid rgba(43,26,18,.15);vertical-align:top}
+table.ktab td:first-child{white-space:nowrap;width:1%}table.ktab tr:last-child td{border-bottom:0}
+kbd{font:700 13px var(--body);background:#FFFDF6;border:2px solid var(--ink);border-radius:7px;padding:2px 8px;box-shadow:0 2px 0 var(--ink);margin-right:3px;display:inline-block}
+.tbtn{display:inline-block;font:700 13px var(--body);border-radius:99px;border:2px solid var(--ink);padding:2px 10px;margin-right:3px}
+.pgact{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.pgact .go{width:auto;padding:10px 22px;font-size:19px}
+@media (max-height:520px){.page{padding:8px 10px 24px}.mcard .art{height:56px;font-size:30px}.mhero .big{font-size:40px}}
+.musicBtn{position:fixed;left:12px;bottom:12px;z-index:30;width:42px;height:42px;border-radius:50%;border:0;background:rgba(43,26,18,.78);color:#FFF8E8;font-size:20px;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.musicBtn.off{opacity:.65}.musicBtn.off::after{content:"";position:absolute;width:26px;height:2px;background:#FFF8E8;transform:rotate(-40deg)}
+body.playing .musicBtn{display:none}
+@media (max-height:520px){.musicBtn{width:34px;height:34px;font-size:16px;bottom:8px;left:8px}}
+.bar>*{flex-shrink:0}.bar .status{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1050px){.stat.opt{display:none}}
 .iconbtn.hot{background:var(--saffron);color:var(--ink)}
 .iconbtn:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
 .stage{position:relative;flex:1;min-height:0}
@@ -209,7 +239,6 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .foot p{margin:4px 0;font-size:13px;opacity:.8}
 /* pecha card + tutorial */
 .pcard{position:absolute;left:50%;transform:translateX(-50%);top:10px;width:min(330px,70%);background:var(--hud);color:var(--hud-fg);border-radius:14px;padding:9px 12px;pointer-events:none;z-index:1;border:2px solid transparent}
-.pcard.win{border-color:#22C55E}.pcard.lose{border-color:#EF4444}
 .pcard b{font-family:var(--display);font-size:17px;display:block;line-height:1.15}
 .pcard small{display:block;font-size:12.5px;opacity:.9;margin:1px 0 6px}
 .pbar{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:center;font-size:11px;margin-top:3px;opacity:.95}
@@ -235,6 +264,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
   <button class="iconbtn" id="matchBtn" type="button" hidden>Free fly</button>
   <button class="iconbtn" id="roomBtn" type="button" hidden>Invite</button>
   <button class="iconbtn" id="fsBtn" type="button" hidden aria-label="Full screen" title="Full screen">⛶</button>
+  <button class="iconbtn" id="helpBtn" type="button" aria-label="How to play" title="How to play and controls">?</button>
   <button class="iconbtn" id="snd" type="button" aria-label="Sound on" title="Sound on/off">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path id="snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
   </button>
@@ -265,13 +295,14 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
     <div class="pbar th"><span>Their line</span><i><em id="pc-th"></em></i></div></div>
 
   <!-- welcome -->
+  <button class="musicBtn" id="musBtn" type="button" aria-label="Music on or off" title="Basant music on/off">♪</button>
   <div class="welcome" id="welcome">
     <header class="hero"><div class="hero-in">
       <span class="chip">Free · Online · No download</span>
       <h1>Dor Jung</h1>
       <p class="tag">Patang uda. Pecha laga. Aasman jeet.</p>
       <p class="sub">The online rooftop kite fighting game. Hold the dor in your own hands, hook other fliers' lines in a real pecha, cut their kites loose and loot them as they fall. Play with friends or anyone online.</p>
-      <div class="cta"><button class="go" type="button" id="playNow">Tap to play</button><button class="btn" type="button" id="howBtn">How to play</button></div>
+      <div class="cta"><button class="go" type="button" id="playNow">Tap to play</button><button class="btn" type="button" id="howBtn">How to play</button><button class="btn" type="button" id="modesBtn">Game modes</button></div>
       <div class="facts"><span>Up to 10 fliers per sky</span><span>5 skies</span><span>Make your own kite</span><span>Phone &amp; computer</span></div>
     </div><div class="scrollhint">Scroll to learn more ↓</div></header>
 
@@ -336,6 +367,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
         <input type="text" id="code" maxlength="10" autocomplete="off" placeholder="Room code" aria-label="Room code">
         <button class="btn" type="button" id="btnJoin">Join</button>
       </div>
+      <div class="row" style="margin:0 0 8px"><button class="btn" type="button" id="btnModes" style="flex:1">Game modes</button><button class="btn" type="button" id="btnHow" style="flex:1">How to play</button></div>
       <div class="sep">or</div>
       <div class="row" style="margin-bottom:8px">
         <button class="btn" type="submit" id="btnPractice" style="flex:1">Practice with bots</button>
@@ -383,10 +415,12 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
             <button type="button" role="tab" id="tabFlier" aria-selected="false">Flier</button>
           </div>
           <div id="paneKite">
+            <span class="lbl">Kite type</span><div class="row chips" id="m-ky"></div>
             <span class="lbl">Design</span><div class="row designs" id="m-pt"></div>
             <span class="lbl">Main colour</span><div class="row swatches" id="m-c1"></div>
             <span class="lbl">Second colour</span><div class="row swatches" id="m-c2"></div>
             <span class="lbl">Tail (dum)</span><div class="row swatches" id="m-tl"></div>
+            <span class="lbl">Dor (thread) colour</span><div class="row swatches" id="m-th"></div>
           </div>
           <div id="paneFlier" hidden>
             <span class="lbl">Kurta</span><div class="row swatches" id="m-kc"></div>
@@ -448,10 +482,10 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 (() => {
 "use strict";
 // ---------- constants ----------
-const W = 1600, H = 1000, ROOF = 880, MAXDOR = 5000, YMIN = -2600, XMIN = -1500, XMAX = W + 1500, HAND_Y = ROOF - 30;
-const PAL = ["#E63946","#F77F00","#FACC15","#16A34A","#0F766E","#2A9D8F","#0EA5E9","#1D4ED8","#7B2CBF","#D6336C","#F472B6","#92400E","#111827","#FFF4D6"];
-const PAL_NAMES = ["Red","Orange","Yellow","Green","Teal","Sea green","Sky","Blue","Purple","Pink","Rose","Brown","Black","Cream"];
-const DESIGNS = ["Do-rangi","Chand","Patti","Dhaari","Gol sir","Tikkay","Aankh"];
+const W = 1600, H = 1000, ROOF = 880, MAXDOR = 30000, YMIN = -24000, XMIN = -22000, XMAX = W + 22000, HAND_Y = ROOF - 30;
+const PAL = ["#E63946","#F77F00","#FACC15","#16A34A","#0F766E","#2A9D8F","#0EA5E9","#1D4ED8","#7B2CBF","#D6336C","#F472B6","#92400E","#111827","#FFF4D6","#84CC16","#06B6D4","#F59E0B","#7C3AED","#BE123C","#FDBA74"];
+const PAL_NAMES = ["Red","Orange","Yellow","Green","Teal","Sea green","Sky","Blue","Purple","Pink","Rose","Brown","Black","Cream","Lime","Cyan","Gold","Violet","Crimson","Peach"];
+const DESIGNS = ["Do-rangi","Chand","Patti","Dhaari","Gol sir","Tikkay","Aankh","Patti-dar","Sitara","Dil","Chaukor","Heera","Suraj","Tiranga"];
 const SKINS = ["#EBC09A","#C98B5F","#A86F45","#6E4328"];
 const HATS = ["None","Topi","Cap","Pagri"], WRISTS = ["None","Kara","Watch"];
 const SKIES = {day:{n:"Basant day"}, night:{n:"Basant night"}, monsoon:{n:"Monsoon"}, fog:{n:"Winter fog"}, sea:{n:"Karachi seaside"}};
@@ -460,7 +494,42 @@ const RULES = {
   time3:{n:"3-minute match", s:"Most points when the clock runs out wins.", dur:180000},
   time5:{n:"5-minute match", s:"Most points when the clock runs out wins.", dur:300000},
   first5:{n:"First to 5 cuts", s:"The first flier to cut 5 kites wins.", to:5},
-  first10:{n:"First to 10 cuts", s:"The first flier to cut 10 kites wins.", to:10}};
+  first10:{n:"First to 10 cuts", s:"The first flier to cut 10 kites wins.", to:10},
+  festival:{n:"Basant Mela", s:"5 minutes. Loot is worth double and streaks pay more.", dur:300000, loot:4, streakMax:5, sky:"day"},
+  night5:{n:"Raat ki Jung", s:"First to 5 cuts under the night sky.", to:5, sky:"night"},
+  survive:{n:"Aakhri Patang", s:"3 kites each. The last flier with a kite wins.", lives:3, dur:420000},
+  alt:{n:"Aasman Chhoo", s:"A 3-minute height race. Lines cannot cut. Highest wins.", dur:180000, alt:true}};
+const rr = () => RULES[viewMatch().r] || RULES.free;
+const isOut = k => { const m = viewMatch(), R = RULES[m.r]; return !!(R && R.lives && m.ph === "live" && k.ls >= R.lives); };
+const MODES = {
+  mela:{n:"Basant Mela", tag:"Festival", rule:"festival", sky:"day", icon:"🎉", bg:"#FBD38D",
+    blurb:"The big festival. The whole sky is up for 5 minutes, and loot is worth double.",
+    how:["Everyone in the room flies at the same time for 5 minutes. The match starts by itself when a second flier joins.","Hook a rival in a pecha and cut their dor. Then sweep your own dor through the falling kite to loot it (lapetna).","When the clock ends the flier with the most points wins. Then the next mela starts."],
+    pts:["Cut a kite: +3","Streak bonus (cut again before you are cut): up to +5","Loot a falling kite: +4 (double)","Lose your kite: −1"],
+    tips:["Loot is worth as much as a cut now. Stay close to fights and be ready to sweep the line.","Win your fights from the right side: Dheel from above, Khainch from below."]},
+  pecha:{n:"Pecha Jung", tag:"Classic", rule:"first5", sky:"day", icon:"⚔️", bg:"#FEB2B2",
+    blurb:"The pure fight. The first flier to cut 5 kites wins the match.",
+    how:["A short, sharp match. The clock does not matter, only cuts do.","Hook a rival, move your dor, and cut them before they cut you.","The first flier to reach 5 cuts wins right away."],
+    pts:["Cut a kite: +3","Streak bonus: up to +3","Loot a falling kite: +2","Lose your kite: −1"],
+    tips:["A still line loses. Always move your dor in a pecha.","Tap Udao (jhatka) for a burst of extra bite at the right moment."]},
+  raat:{n:"Raat ki Jung", tag:"Night", rule:"night5", sky:"night", icon:"🌙", bg:"#A3BFFA",
+    blurb:"A moonlit duel over lit-up rooftops with searchlights sweeping the sky.",
+    how:["The match is always played under the night sky, with lights and searchlights.","First to 5 cuts wins.","Your dor glows a little so you can follow lines in the dark."],
+    pts:["Cut a kite: +3","Streak bonus: up to +3","Loot a falling kite: +2","Lose your kite: −1"],
+    tips:["Pick a bright kite colour. Dark kites are hard to see at night.","A white or yellow dor is easiest to read against the dark sky."]},
+  last:{n:"Aakhri Patang", tag:"Survival", rule:"survive", sky:"day", icon:"🪁", bg:"#9AE6B4",
+    blurb:"Everyone gets 3 kites. Every cut costs a kite. Last flier with a kite wins.",
+    how:["Each flier has 3 kites. When yours is cut you lose one, and after the third you are out and watch.","The match ends when only one flier is left, or after 7 minutes.","Survivors rank above everyone who is out. Points break ties."],
+    pts:["Cut a kite: +3","Loot a falling kite: +2","Lose your kite: −1 and a life"],
+    tips:["Do not chase every fight. Staying alive matters more than cuts.","Fly high and away from crowds, then hit the weak lines."]},
+  sky:{n:"Aasman Chhoo", tag:"Height race", rule:"alt", sky:"sea", icon:"🚀", bg:"#FAF089",
+    blurb:"A friendly 3-minute race to fly your kite the highest. Lines cannot cut.",
+    how:["No pecha in this mode. Lines pass through each other safely.","Climb with Udao and let line out with Dheel. Your score is your highest point in metres.","The flier who got highest when the clock ends wins."],
+    pts:["Your points are your best height in metres","Cuts and loots do not score"],
+    tips:["Hold Udao and Dheel together to run the kite up on a free line.","Use the wind: a kite up high drifts and climbs better."]}
+};
+const isPubRoom = () => !!net && (net.room === "main" || /^(?:dj-)?public-/.test(net.room) || !!roomMode());
+function roomMode(){ if (!net) return null; const m = /^(?:dj-)?(mela|pecha|raat|last|sky)-\d+$/.exec(net.room); return m ? m[1] : null; }
 const SLOTX = [800, 470, 1130, 250, 1350, 640, 960, 360, 1240, 560, 1040, 160];
 const BOT_NAMES = ["Shera","Babloo","Pinky","Guddu","Raja","Chintu","Sonu","Mithu"];
 const MODE_NAMES = ["Holding","Udao","KHAINCH!","Dheel"];
@@ -484,12 +553,18 @@ const newCode = () => Array.from({length:6}, () => "abcdefghjkmnpqrstuvwxyz23456
 const fmtTime = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
 
 // ---------- designs ----------
-const DEF_D = {c1:0, c2:13, tl:0, pt:0, kc:5, sk:1, hat:0, wr:1};
-const encD = d => [d.c1, d.c2, d.tl, d.pt, d.kc, d.sk, d.hat, d.wr];
+const KTYPES = [
+  {n:"Gudda", s:.8, turn:1.25, th:.95, note:"small and quick"},
+  {n:"Patang", s:1, turn:1, th:1, note:"the classic"},
+  {n:"Badshah", s:1.38, turn:.82, th:1.15, note:"big and powerful"},
+  {n:"Shehzada", s:1.18, turn:.95, th:1.07, note:"a bold middle"}];
+const THREADS = [["Black","#1A1A1A","dark"],["White","#F5F5F5","light"],["Red","#DC2626"],["Blue","#2563EB","dark"],["Green","#16A34A"],["Yellow","#EAB308","light"],["Pink","#EC4899"],["Orange","#F97316"],["Purple","#7C3AED","dark"],["Silver","#C4C8CE","light"]];
+const DEF_D = {c1:0, c2:13, tl:0, pt:0, kc:5, sk:1, hat:0, wr:1, ky:1, th:0};
+const encD = d => [d.c1, d.c2, d.tl, d.pt, d.kc, d.sk, d.hat, d.wr, d.ky, d.th];
 function decD(a){
   if (!Array.isArray(a)) return {...DEF_D};
   const P = PAL.length - 1;
-  return {c1:int(a[0],0,0,P), c2:int(a[1],13,0,P), tl:int(a[2],0,0,P), pt:int(a[3],0,0,DESIGNS.length-1), kc:int(a[4],5,0,P), sk:int(a[5],1,0,SKINS.length-1), hat:int(a[6],0,0,HATS.length-1), wr:int(a[7],0,0,WRISTS.length-1)};
+  return {c1:int(a[0],0,0,P), c2:int(a[1],13,0,P), tl:int(a[2],0,0,P), pt:int(a[3],0,0,DESIGNS.length-1), kc:int(a[4],5,0,P), sk:int(a[5],1,0,SKINS.length-1), hat:int(a[6],0,0,HATS.length-1), wr:int(a[7],0,0,WRISTS.length-1), ky:int(a[8],1,0,KTYPES.length-1), th:int(a[9],0,0,THREADS.length-1)};
 }
 const col = k => PAL[k.d.c1];
 
@@ -509,10 +584,12 @@ const DVW = 1400, DVH = 880;   // the part of the sky every screen shows at leas
 let dpr = 1, cw = 0, ch = 0, zoom = 1, camS = 0, camCx = W/2, view = {s:1, ox:0, oy:0, s0:1, bx:0}, roofLayer = null, roofSky = "", frontRoofs = [];
 function setZoom(z){ zoom = clamp(z, .4, 1.3); }
 function resize(){
-  const r = $("stage").getBoundingClientRect();
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cw = Math.max(1, r.width); ch = Math.max(1, r.height);
-  cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
+  const r = $("stage").getBoundingClientRect(), ndpr = Math.min(window.devicePixelRatio || 1, 2);
+  const nw = Math.max(1, r.width), nh = Math.max(1, r.height);
+  if (cv.width && Math.abs(nw - cw) < 1 && Math.abs(nh - ch) < 1 && ndpr === dpr) return;   // same size: do not clear the canvas (that is what flashed)
+  dpr = ndpr; cw = nw; ch = nh;
+  const bw = Math.round(cw*dpr), bh = Math.round(ch*dpr);
+  if (cv.width !== bw) cv.width = bw; if (cv.height !== bh) cv.height = bh;
   const s = Math.min(cw/DVW, ch/DVH);
   view.s0 = s; view.bx = cw/2 - (W/2)*s; view.s = camS = s*zoom; view.ox = view.bx; view.oy = ch - H*s; camCx = W/2;
   buildRoofs(skyNow); handBox();
@@ -521,19 +598,20 @@ function updateCamera(dt){
   const s0 = view.s0*zoom, pad = 80;
   const dx0 = W/2 - DVW/2, dx1 = W/2 + DVW/2, dtop = H - DVH;
   let x0 = dx0, x1 = dx1, top = dtop;
-  const take = k => { x0 = Math.min(x0, k.x - pad); x1 = Math.max(x1, k.x + pad); top = Math.min(top, k.y - 160); };
+  const take = k => { x0 = Math.min(x0, k.x - pad); x1 = Math.max(x1, k.x + pad); top = Math.min(top, k.y - 160 - 80/Math.max(camS || .1, .02)); };
   if (playing && me.st === "f") take(me);
   for (const b of bots) if (b.st === "f") take(b);
   for (const r of remotes.values()) if (r.st === "f") take(r);
   const fit = Math.min(view.s0, cw/(x1 - x0), ch/(H - top));
-  const tS = clamp(fit, view.s0*0.22, view.s0) * zoom;
+  const tS = clamp(fit, view.s0*0.03, view.s0) * zoom;
   const vw = cw/tS, tC = (x0 >= W/2 - vw/2 && x1 <= W/2 + vw/2) ? W/2 : (x0 + x1)/2;
   if (!camS) camS = tS;
   const rate = tS < camS ? 4 : 1.2;
   camS += (tS - camS)*Math.min(1, dt*rate); camCx += (tC - camCx)*Math.min(1, dt*2.5);
   view.s = camS; view.ox = cw/2 - camCx*camS; view.oy = ch - H*camS;
 }
-const mag = () => clamp(.55/view.s, 1, 2.4);
+const mag = () => clamp(.5/view.s, 1, 1.7);          // kites really shrink with distance
+const magUI = () => clamp(.6/view.s, 1, 3.8);       // rings and labels stay readable
 const toWorld = (px,py) => [(px - view.ox)/view.s, (py - view.oy)/view.s];
 
 const ROOF_STYLE = {
@@ -574,15 +652,6 @@ function buildRoofs(sky){
     }
     g.beginPath(); g.ellipse(800, ROOF-90, 120, 95, 0, Math.PI, 0); g.fill();
     g.beginPath(); g.moveTo(800, ROOF-205); g.lineTo(793,ROOF-185); g.lineTo(807,ROOF-185); g.fill();
-    if (sky !== "night"){
-      const rk = rng(3);
-      for (let i = 0; i < 40; i++){ // distant kites over other mohallas
-        const x = left + rk()*(right-left), y = ROOF - 400 + rk()*330, sz = 5 + rk()*5;
-        g.fillStyle = `hsla(${Math.floor(rk()*360)},55%,45%,${sky === "fog" ? .15 : .35})`;
-        g.beginPath(); g.moveTo(x, y-sz); g.lineTo(x+sz*.85, y); g.lineTo(x, y+sz); g.lineTo(x-sz*.85, y); g.fill();
-        g.strokeStyle = "rgba(43,26,18,.12)"; g.lineWidth = .6; g.beginPath(); g.moveTo(x, y+sz); g.lineTo(x + (rk()-.5)*200, ROOF-40); g.stroke();
-      }
-    }
   }
   const rows = sky === "sea" ? [{c:st.rows[1], top:ROOF-10, v:40, seed:19}] : [{c:st.rows[0], top:ROOF-70, v:60, seed:7}, {c:st.rows[1], top:ROOF-10, v:40, seed:19}];
   frontRoofs = [];
@@ -600,6 +669,62 @@ function buildRoofs(sky){
       x += w;
     }
   });
+  { // every house has its own flat terrace (chatt) with a parapet; people stand and fly from it
+    const TT = {day:["#CDBBA0","#B5694A","#DDB894","#8E4A30"], night:["#4B4056","#3B2E48","#5A4A68","#2A2034"], monsoon:["#8E8478","#7E4B3A","#A8938A","#5E3324"], fog:["#BDB2A4","#A88E80","#C9BCB0","#8C7264"], sea:["#E3C08E","#C08A60","#EBCDA0","#9C6A48"]}[sky] || ["#CDBBA0","#B5694A","#DDB894","#8E4A30"];
+    const r = rng(41), span = right - left, sl = SLOTX;
+    const nearSlot = (x, m) => sl.some(sx => Math.abs(sx - x) < m);
+    // things standing behind the parapet
+    for (let x = left + 40; x < right - 60; x += 150 + r()*170){
+      const t = Math.floor(r()*6), by = ROOF - 16;
+      if (t === 0){ // water tank on legs
+        g.fillStyle = "#1F2933"; g.fillRect(x+4, by-12, 5, 12); g.fillRect(x+34, by-12, 5, 12);
+        g.fillStyle = "#2B3640"; g.beginPath(); g.ellipse(x+21, by-34, 24, 26, 0, 0, Math.PI*2); g.fill();
+        g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x+9, by-52, 6, 36);
+        g.fillStyle = "#3A4753"; g.fillRect(x+13, by-62, 16, 8);
+      } else if (t === 1 && !nearSlot(x, 90)){ // staircase room (mumty)
+        g.fillStyle = TT[1]; g.fillRect(x, by-66, 84, 66); g.fillStyle = TT[2]; g.fillRect(x-4, by-72, 92, 8);
+        g.fillStyle = "#4E2A1E"; g.fillRect(x+30, by-44, 24, 44);
+        g.fillStyle = sky === "night" ? "rgba(255,210,120,.85)" : "rgba(255,226,160,.5)"; g.fillRect(x+8, by-52, 12, 14);
+      } else if (t === 2){ // TV antenna
+        g.strokeStyle = "rgba(43,26,18,.7)"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, by); g.lineTo(x, by-60);
+        for (let i = 0; i < 4; i++){ g.moveTo(x-14+i*2, by-58+i*9); g.lineTo(x+14-i*2, by-58+i*9); } g.stroke();
+      } else if (t === 3){ // clothes line
+        const w = 120 + r()*60;
+        g.strokeStyle = "rgba(43,26,18,.55)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, by); g.lineTo(x, by-58); g.moveTo(x+w, by); g.lineTo(x+w, by-58); g.stroke();
+        g.lineWidth = 1; g.beginPath(); g.moveTo(x, by-56); g.quadraticCurveTo(x+w/2, by-48, x+w, by-56); g.stroke();
+        for (let c = 12; c < w-10; c += 22){ g.fillStyle = PAL[Math.floor(r()*PAL.length)]; g.fillRect(x+c, by-54+Math.sin(c/w*3.14)*6, 12, 22+r()*8); }
+      } else if (t === 4){ // plant pots on the wall
+        for (let i = 0; i < 3; i++){ g.fillStyle = "#B4532A"; g.fillRect(x+i*20, by-8, 14, 10); g.fillStyle = "#2F7D4A"; g.beginPath(); g.arc(x+7+i*20, by-12, 9, 0, Math.PI*2); g.fill(); }
+      } else if (t === 5){ // dish
+        g.fillStyle = "rgba(220,225,230,.9)"; g.beginPath(); g.ellipse(x, by-30, 16, 12, -.5, 0, Math.PI*2); g.fill();
+        g.strokeStyle = "rgba(43,26,18,.6)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, by-22); g.lineTo(x, by); g.stroke();
+      }
+    }
+    // the parapet wall
+    g.fillStyle = TT[1]; g.fillRect(left, ROOF-16, span, 30);
+    g.strokeStyle = "rgba(43,26,18,.22)"; g.lineWidth = 1;
+    for (let row = 0, y = ROOF-16; y < ROOF+14; y += 10, row++){ g.beginPath(); g.moveTo(left, y); g.lineTo(right, y); g.stroke(); for (let x = left + (row%2)*20; x < right; x += 40){ g.beginPath(); g.moveTo(x, y); g.lineTo(x, y+10); g.stroke(); } }
+    g.fillStyle = TT[2]; g.fillRect(left, ROOF-21, span, 7);
+    g.fillStyle = "rgba(43,26,18,.25)"; g.fillRect(left, ROOF-14, span, 2);
+    // the floor of the terrace
+    g.fillStyle = TT[0]; g.fillRect(left, ROOF+14, span, bottom-ROOF-14);
+    g.strokeStyle = "rgba(43,26,18,.16)";
+    for (let x = left; x < right; x += 56){ g.beginPath(); g.moveTo(x, ROOF+14); g.lineTo(x-22, bottom); g.stroke(); }
+    for (const y of [ROOF+40, ROOF+68, ROOF+98]){ g.beginPath(); g.moveTo(left, y); g.lineTo(right, y); g.stroke(); }
+    g.fillStyle = "rgba(43,26,18,.10)"; g.fillRect(left, ROOF+14, span, 8);
+    // furniture on the floor, away from where people stand
+    for (let x = left + 90; x < right - 120; x += 230 + r()*260){
+      if (nearSlot(x+30, 90)) continue;
+      const fy = ROOF + 66;
+      if (r() < .5){ // charpai
+        g.fillStyle = "#6B4423"; g.fillRect(x, fy-4, 70, 5); g.fillRect(x+4, fy, 5, 14); g.fillRect(x+61, fy, 5, 14);
+        g.fillStyle = PAL[Math.floor(r()*PAL.length)]; g.fillRect(x+2, fy-8, 66, 5);
+      } else { // big matkas / buckets
+        g.fillStyle = "#A8532C"; g.beginPath(); g.ellipse(x, fy+4, 15, 18, 0, 0, Math.PI*2); g.fill(); g.fillRect(x-7, fy-18, 14, 8);
+        g.fillStyle = "#2B5B7A"; g.fillRect(x+30, fy-6, 18, 22);
+      }
+    }
+  }
   if (sky === "sea"){ // palms
     for (const px of [-1300, -600, 120, 690, 1530, 2300, 3000]){
       g.strokeStyle = "#5B3A1E"; g.lineWidth = 9; g.lineCap = "round";
@@ -611,12 +736,12 @@ function buildRoofs(sky){
 }
 
 // ---------- sky drawing ----------
-const clouds = Array.from({length:26}, (_,i) => ({x: -1800 + Math.random()*5200, y: i < 6 ? 90 + Math.random()*260 : -2700 + Math.random()*2750, s: .7 + Math.random()*.8}));
+const clouds = Array.from({length:120}, (_,i) => ({x: -1800 + Math.random()*5200, y: i < 8 ? 90 + Math.random()*260 : -24000 + Math.random()*24050, s: .7 + Math.random()*.8}));
 const birds = Array.from({length:8}, () => ({x: -600 + Math.random()*2400, y: 200 + Math.random()*250, p: Math.random()*6, v: 40 + Math.random()*30}));
-const stars = (() => { const r = rng(11); return Array.from({length:620}, () => [r()*5000 - 1700, -2800 + r()*3420, .6 + r()*1.6, r()*6]); })();
+const stars = (() => { const r = rng(11); return Array.from({length:1500}, () => [r()*5000 - 1700, -24500 + r()*25500, .6 + r()*1.6, r()*6]); })();
 const drops = Array.from({length:160}, () => ({x: Math.random(), y: Math.random(), v: .7 + Math.random()*.6}));
 const SKY_GRAD = {
-  day:[["#5DB8E0",0],["#B9E2EF",.55],["#FBE3A1",.85],["#F7C97A",1]],
+  day:[["#2E88D8",0],["#63B4EC",.4],["#B5DEF5",.75],["#EAF5FA",1]],
   night:[["#070B22",0],["#16204A",.5],["#3A2D5C",.85],["#5A3A55",1]],
   monsoon:[["#4F5D6B",0],["#7D8A96",.5],["#A9AAA2",.85],["#B8AE98",1]],
   fog:[["#AEB8C0",0],["#D3D8DB",.5],["#E8E4DA",.85],["#EDE3D0",1]],
@@ -647,6 +772,25 @@ function drawSky(dt, wind, sky, now){
     sg.addColorStop(0,`rgba(255,244,200,${.95*a})`); sg.addColorStop(.25,`rgba(255,226,140,${.55*a})`); sg.addColorStop(1,"rgba(255,226,140,0)");
     ctx.fillStyle = sg; ctx.fillRect(0,0,cw,ch);
   }
+  { // distant hills and horizon haze for depth
+    const hz = W2S(0, ROOF-120)[1], night = sky === "night";
+    const cols = night ? ["rgba(24,26,56,.9)","rgba(34,34,70,.9)"] : sky === "monsoon" ? ["rgba(95,105,115,.75)","rgba(118,126,134,.75)"] : sky === "fog" ? ["rgba(190,196,200,.8)","rgba(205,208,210,.8)"] : sky === "sea" ? ["rgba(110,150,175,.4)","rgba(150,185,205,.4)"] : ["rgba(130,150,180,.32)","rgba(170,185,205,.38)"];
+    const par = (camCx - W/2)*view.s;
+    [[1, 95, .0016, 11], [0, 60, .0031, 5]].forEach(([ci, amp, f, sd], li) => {
+      const sh = view.s < .25 ? Math.max(.5, view.s/.25) : 1;
+      ctx.fillStyle = cols[ci]; ctx.beginPath(); ctx.moveTo(0, hz + 4);
+      for (let x = 0; x <= cw; x += 14){
+        const u = (x + par*(.12 + li*.1))*f*1.7;
+        const hh = (Math.sin(u*2 + sd) + .6*Math.sin(u*5.3 + sd*2) + .3*Math.sin(u*11 + sd*3) + 1.4)*amp*.32*sh;
+        ctx.lineTo(x, hz - hh);
+      }
+      ctx.lineTo(cw, hz + 4); ctx.fill();
+    });
+    const hg = ctx.createLinearGradient(0, hz - 120*Math.max(.4,view.s), 0, hz + 6);
+    hg.addColorStop(0, night ? "rgba(90,60,90,0)" : "rgba(255,236,200,0)"); hg.addColorStop(1, night ? "rgba(110,70,100,.35)" : sky === "monsoon" ? "rgba(190,195,200,.45)" : "rgba(255,236,200,.5)");
+    ctx.fillStyle = hg; ctx.fillRect(0, hz - 120*Math.max(.4,view.s), cw, 126*Math.max(.4,view.s));
+  }
+  { const hy = W2S(0, ROOF - 60)[1]; if (hy < ch){ ctx.fillStyle = (ROOF_STYLE[sky] || ROOF_STYLE.day).rows[0]; ctx.fillRect(0, Math.max(0, hy), cw, ch - Math.max(0, hy)); } }
   const cc = {day:"rgba(255,255,255,.85)", night:"rgba(60,70,110,.45)", monsoon:"rgba(70,78,90,.8)", fog:"rgba(255,255,255,.55)", sea:"rgba(255,255,255,.9)"}[sky];
   ctx.fillStyle = cc;
   for (const c of clouds){
@@ -705,7 +849,7 @@ function drawWeather(dt, now, wind){
     }
     ctx.stroke();
     if (now > nextBolt){ nextBolt = now + 6000 + Math.random()*12000; if (!reduceMotion){ flash = 1; setTimeout(() => sfx.thunder(), 400 + Math.random()*900); } }
-    if (flash > 0){ ctx.fillStyle = `rgba(240,245,255,${flash*.55})`; ctx.fillRect(0,0,cw,ch); flash = Math.max(0, flash - dt*3.5); }
+    if (flash > 0){ ctx.fillStyle = `rgba(240,245,255,${flash*.3})`; ctx.fillRect(0,0,cw,ch); flash = Math.max(0, flash - dt*3.5); }
   } else if (skyNow === "fog"){
     for (const [wy, a, sp] of [[300, .38, 9], [540, .45, 6], [760, .5, 4]]){
       const [, y] = W2S(0, wy), h = 150*view.s;
@@ -735,7 +879,7 @@ function makeBot(i){
   const usedNames = new Set(bots.map(b => b.name));
   const name = BOT_NAMES.filter(n => !usedNames.has(n))[Math.floor(Math.random()*3)] || "Bot";
   const b = makeKite({id: myId() + ":b" + i, name, local:true, bot:true, skill:.45 + Math.random()*.4, think:0, act:0, inp:{},
-    d:{c1, c2:[13,2,12,13][i%4], tl:c1, pt:Math.floor(Math.random()*DESIGNS.length), kc:Math.floor(Math.random()*12), sk:Math.floor(Math.random()*4), hat:Math.floor(Math.random()*4), wr:0}});
+    d:{c1, c2:[13,2,12,13][i%4], tl:c1, pt:Math.floor(Math.random()*DESIGNS.length), kc:Math.floor(Math.random()*12), sk:Math.floor(Math.random()*4), hat:Math.floor(Math.random()*4), wr:0, ky:Math.floor(Math.random()*4), th:Math.floor(Math.random()*THREADS.length)}});
   b.ox = SLOTX[(i+1) % SLOTX.length]; respawn(b); b.y = 260 + Math.random()*200;
   return b;
 }
@@ -758,7 +902,7 @@ function steer(k, inp, dt, wind){
   k.md = mode; k.pull = kh;
   k.stamina = clamp(k.stamina + (kh ? -0.32 : 0.17)*dt, 0, 1);
   k.flut += dt;
-  const tr = kh ? 1.7 : 2.7;
+  const kt = KTYPES[k.d.ky] || KTYPES[1], tr = (kh ? 1.7 : 2.7)*kt.turn;
   if (inp.turn) k.h += clamp(inp.turn, -1, 1)*tr*dt;
   else if (mode === 0) k.h -= wrapA(k.h)*Math.min(1, 1.7*dt);
   if (free) k.h += Math.sin(k.flut*6.1)*1.0*dt;           // a loose line lets the nose wander
@@ -771,20 +915,23 @@ function steer(k, inp, dt, wind){
     k.vx += (wind*0.25 - k.vx)*Math.min(1, 1.8*dt);
     k.vy += (Math.sin(k.flut*1.3)*8 - k.vy)*Math.min(1, 1.8*dt);
   } else {
-    if (fl){ k.vy -= 40*dt; k.vx += nx*560*dt; k.vy += ny*560*dt; }
-    if (kh){ k.vx += nx*1150*dt; k.vy += ny*1150*dt; }
-    if (free){ k.vy -= 85*dt; k.vx += wind*0.7*dt; }   // dheel: the kite floats up and drifts on the wind
-    if (dh && !free){ k.vy -= 30*dt; }
+    if (fl){ k.vy -= 40*dt; k.vx += nx*560*kt.th*dt; k.vy += ny*560*kt.th*dt; }
+    if (kh){ k.vx += nx*1150*kt.th*dt; k.vy += ny*1150*kt.th*dt; }
+    if (free){ k.vy -= 52*dt; k.vx += wind*0.5*dt; }   // dheel alone: the kite holds its height and is carried straight out on the wind
+    if (dh && !free){ k.vy -= 8*dt; }
   }
   if (inp.tunka){ k.vx += nx*420; k.vy += ny*420; k.h = wrapA(k.h + (Math.random() - .5)*0.5); k.tsBoost = inp.hook ? 700 : 420; }
-  const cap = Math.max(kh ? 560 : 0, fl ? 340 : 0, free ? 280 : 0, mode === 0 ? 150 : 0) + (kh && fl ? 60 : 0) + k.tsBoost*0.5, sp = Math.hypot(k.vx, k.vy);
+  // loose dor: the wind carries the kite outward and up until the line is tight again
+  const d0 = Math.hypot(k.x - k.ox, k.y - k.oy) || 1, gap = Math.max(0, k.L - d0), loose = (kh && !dh) || mode === 0 ? 0 : Math.min(1, gap/500);
+  if (loose > 0){ const fwd = Math.abs(k.x - k.ox) > 30 ? Math.sign(k.x - k.ox) : (wind >= 0 ? 1 : -1); k.vx += (fwd*140 + wind*.25)*loose*dt; k.vy += 52*loose*dt*0 ; }   // slack dor: the kite eases straight out, it does not climb
+  const cap = Math.max(kh ? 560 : 0, fl ? 340 : 0, free ? 280 : 0, mode === 0 ? 150 : 0) + (kh && fl ? 60 : 0) + k.tsBoost*0.5 + 40*loose, sp = Math.hypot(k.vx, k.vy);
   if (sp > cap){ k.vx *= cap/sp; k.vy *= cap/sp; }
   k.x += k.vx*dt; k.y += k.vy*dt;
   const ox = k.ox, oy = k.oy;
   let dx = k.x - ox, dy = k.y - oy, d = Math.hypot(dx, dy) || 1;
   const oldL = k.L;
-  if (dh && !kh) k.L = Math.min(MAXDOR, k.L + 360*dt);
-  else if (kh && !dh) k.L = Math.max(150, k.L - (fl ? 40 : 60)*dt);
+  if (dh && !kh) k.L = Math.min(MAXDOR, k.L + 180*dt);
+  else if (kh && !dh) k.L = Math.max(150, k.L - Math.max((fl ? 40 : 60) + Math.min(k.L*.03, 360)*(fl ? .6 : 1), (k.L - d)*0.9)*dt);   // khainch takes up the slack first
   else if (mode === 0) k.L = Math.max(Math.max(150, d), k.L - 120*dt);
   if (d > k.L){
     const ux = dx/d, uy = dy/d;
@@ -806,13 +953,17 @@ function steer(k, inp, dt, wind){
   if (k.grace > 0) k.grace -= dt;
 }
 
-function threadPts(k, wind, n=12){
+function threadCtl(k, wind){
   const x0 = k.ox, y0 = k.oy, x2 = k.x - Math.sin(k.h)*4, y2 = k.y + Math.cos(k.h)*4;
   const len = Math.hypot(x2-x0, y2-y0);
   const slack = Math.sqrt(Math.max(0, (k.L||len)*(k.L||len) - len*len));
   const taut = !!(k.fb & 3) && !(k.fb & 4);
-  const sag = Math.min(len*0.45, len*(taut ? 0.035 : 0.07) + slack*0.6);
-  const cx = (x0+x2)/2 + wind*len/900*(taut ? 0.3 : 1.2), cy = (y0+y2)/2 + sag;
+  const sag = Math.min(len*0.22, len*(taut ? 0.012 : 0.03) + slack*0.3);   // a real dor hangs in one gentle curve
+  const cx = (x0+x2)/2 + wind*len/2600*(taut ? 0.3 : 1), cy = (y0+y2)/2 + sag;
+  return {x0, y0, x2, y2, cx, cy};
+}
+function threadPts(k, wind, n=12){
+  const {x0, y0, x2, y2, cx, cy} = threadCtl(k, wind);
   const pts = [];
   for (let i=0;i<=n;i++){ const t=i/n, u=1-t; pts.push([u*u*x0 + 2*u*t*cx + t*t*x2, u*u*y0 + 2*u*t*cy + t*t*y2]); }
   return pts;
@@ -860,9 +1011,12 @@ let myPecha = null, shakeT = 0, slow = 0, lastHookMsg = 0;
 const cuts = [];
 function slowmo(sec){ if (!reduceMotion) slow = Math.max(slow, sec); }
 function severLine(k, wind){ cuts.push({pts: threadPts(k, wind, 14), t: 0}); }
+const mname = fb => (fb & 2) && (fb & 4) ? "Khainch + Dheel" : (fb & 2) ? "Khainch" : (fb & 4) ? "Dheel" : (fb & 1) ? "Udao" : "";
+// a slack (dheel) line gives a little and wears slower; a taut khainch line bites hard but wears faster
+const lineGive = k => { const fb = k.fb || 0; return (fb & 4) && !(fb & 2) ? 0.72 : (fb & 2) && !(fb & 4) ? 1.12 : 1; };
 function doContacts(dt, wind){
   myPecha = null; shakeT = 0;
-  if (viewMatch().ph === "count"){ contacts.clear(); return; }  // no cutting during the countdown
+  if (viewMatch().ph === "count" || (rr().alt && viewMatch().ph === "live")){ contacts.clear(); return; }  // no cutting during the countdown
   const list = flying().filter(k => k.grace <= 0 && k.y < ROOF-140);
   const pts = new Map(list.map(k => [k, threadPts(k, wind)]));
   const seen = new Set(), tangles = new Map();
@@ -873,7 +1027,7 @@ function doContacts(dt, wind){
     let c = contacts.get(key);
     let p = crossing(pts.get(a), pts.get(b));
     if (p){ if (c) c.gap = 0; }
-    else if (c && c.t > .25 && (c.gap = (c.gap||0) + dt) < .7) p = c.p;   // a hooked tangle holds on for a moment
+    else if (c && c.t > .25 && (c.gap = (c.gap||0) + dt) < 2.2) p = c.p;   // a hooked tangle holds on for a moment
     else continue;
     if (!c && ((tangles.get(a)||0) >= 2 || (tangles.get(b)||0) >= 2)) continue; // at most three lines in one tangle
     tangles.set(a, (tangles.get(a)||0)+1); tangles.set(b, (tangles.get(b)||0)+1);
@@ -884,12 +1038,13 @@ function doContacts(dt, wind){
     }
     c.a = a; c.b = b; c.p = p; c.last = 0; c.t += dt;
     const pa = power(a, b), pb = power(b, a), heat = clamp(pa + pb, 0, 3);
-    c.wa += pb*dt*0.55; c.wb += pa*dt*0.55;  // wear on each line
+    c.wa += pb*dt*0.2*lineGive(a); c.wb += pa*dt*0.2*lineGive(b);  // wear on each line
+    a.lastM = mname(a.fb); b.lastM = mname(b.fb);
     c.pa = pa; c.pb = pb;
     // a hooked line has tension: kites are tugged toward the tangle and shudder
     for (const k of [a, b]) if (k.local && k.st === "f"){
       const dx = p[0]-k.x, dy = p[1]-k.y, d = Math.hypot(dx, dy) || 1;
-      k.vx += dx/d*24*dt; k.vy += dy/d*24*dt;
+      k.vx += dx/d*60*dt - k.vx*0.7*dt; k.vy += dy/d*60*dt - k.vy*0.7*dt;
       k.h = wrapA(k.h + (Math.random()-.5)*0.9*heat*dt*3);
     }
     if (pa < 0.08 && pb < 0.08){ c.idle += dt; if (c.idle > 2){ contacts.delete(key); a.grace = b.grace = 0.8; continue; } } // resting lines slide off
@@ -897,15 +1052,15 @@ function doContacts(dt, wind){
     if (a === me || b === me){
       const mineA = a === me, o = mineA ? b : a;
       myPecha = {mine: mineA ? pa : pb, theirs: mineA ? pb : pa, c, rival: o, myWear: mineA ? c.wa : c.wb, theirWear: mineA ? c.wb : c.wa, above: me.y < o.y - 20};
-      shakeT = Math.max(shakeT, heat);
+      shakeT = Math.max(shakeT, heat*.8);
     }
-    if (!reduceMotion && heat > 0.2 && Math.random() < 0.8) sparks.push({x:p[0], y:p[1], vx:(Math.random()-.5)*190, vy:(Math.random()-.8)*160, life:.5});
+    if (!reduceMotion && heat > 0.2 && Math.random() < 0.8) { const sf = (pa >= pb ? a : b).fb || 0; sparks.push({x:p[0], y:p[1], vx:(Math.random()-.5)*190, vy:(Math.random()-.8)*160, life:.5, c: (sf & 2) ? "255,130,40" : (sf & 4) ? "110,210,255" : "255,214,90"}); }
     let loser = null, winner = null;
     if (c.wa >= 1){ loser = a; winner = b; }
     else if (c.wb >= 1){ loser = b; winner = a; }
-    else if (c.t > 7){ if (Math.abs(c.wa - c.wb) > .05){ loser = c.wa > c.wb ? a : b; winner = loser === a ? b : a; } else { contacts.delete(key); continue; } }
+    else if (c.t > 18){ if (Math.abs(c.wa - c.wb) > .05){ loser = c.wa > c.wb ? a : b; winner = loser === a ? b : a; } else { contacts.delete(key); continue; } }
     if (loser && loser.local){ cutLocal(loser, winner, wind); contacts.delete(key); }
-    else if (loser){ c.wa = Math.min(c.wa, .99); c.wb = Math.min(c.wb, .99); c.t = Math.min(c.t, 7); } // a remote player's own page decides their loss
+    else if (loser){ c.wa = Math.min(c.wa, .99); c.wb = Math.min(c.wb, .99); c.t = Math.min(c.t, 18); } // a remote player's own page decides their loss
   }
   for (const [key, c] of contacts){
     if (seen.has(key)) continue;
@@ -921,22 +1076,23 @@ function jhatka(){
 
 // ---------- cuts, loot, points ----------
 const scoring = () => viewMatch().ph !== "over";
-function award(k){ k.streak++; const bonus = Math.min(3, k.streak - 1); k.sc++; k.pts += 3 + bonus; return bonus; }
+function award(k){ k.streak++; const bonus = Math.min(rr().streakMax || 3, k.streak - 1); k.sc++; k.pts += 3 + bonus; return bonus; }
 function cutLocal(loser, winner, wind){
   severLine(loser, wind === undefined ? 0 : wind);
   loser.st = "c"; loser.fallT = 0; loser.vx = 0; loser.vy = 30; loser.looted = false;
   if (scoring()){ loser.ls++; loser.pts -= 1; }
   loser.streak = 0; loser.cn++;
+  if (loser === me && isOut(me)) showBanner("OUT!", "Your last kite is gone. Watch the rest of the match.", "lose");
   loser.respawnAt = performance.now() + 3500; loser.cutBy = winner.id;
   let bonus = 0;
   if (winner.local && scoring()) bonus = award(winner);
   if (loser === me){
-    showBanner("BO KATA!", `${winner.name} cut your kite · −1`, "lose"); sfx.cut(false);
-    pushFeed(`${winner.name} cut ${me.name}`);
+    showBanner("BO KATA!", `${winner.name} cut your kite${winner.lastM ? " with " + winner.lastM : ""} · −1`, "lose"); sfx.cut(false);
+    pushFeed(`${winner.name} cut ${me.name}${winner.lastM ? " with " + winner.lastM : ""}`);
   } else if (winner === me){
-    showBanner("BO KATA!", `You cut ${loser.name}'s kite · +${3 + bonus}${bonus ? " streak!" : ""}`); sfx.cut(true);
-    pushFeed(`${me.name} cut ${loser.name}`);
-  } else pushFeed(`${winner.name} cut ${loser.name}`);
+    showBanner("BO KATA!", `You cut ${loser.name}'s kite${winner.lastM ? " with " + winner.lastM : ""} · +${3 + bonus}${bonus ? " streak!" : ""}`); sfx.cut(true);
+    pushFeed(`${me.name} cut ${loser.name}${winner.lastM ? " with " + winner.lastM : ""}`);
+  } else pushFeed(`${winner.name} cut ${loser.name}${winner.lastM ? " with " + winner.lastM : ""}`);
   if (loser === me || winner === me) slowmo(.7);
   publish(true); updateHud();
 }
@@ -947,8 +1103,8 @@ function tryLoot(fallers, wind){
     if (k === me || k.looted || k.fallT < 0.4 || k.fallT > 5) continue;
     for (let i = 3; i < line.length; i++){
       if (Math.hypot(line[i][0] - k.x, line[i][1] - k.y) < 26){
-        k.looted = true; k.fallT = 99; if (scoring()) me.pts += 2;
-        showBanner("LAPET LIYA!", `${k.name}'s kite is yours · +2`, "loot"); sfx.loot();
+        k.looted = true; k.fallT = 99; const lp = rr().loot || 2; if (scoring()) me.pts += lp;
+        showBanner("LAPET LIYA!", `${k.name}'s kite is yours · +${lp}`, "loot"); sfx.loot();
         pushFeed(`${me.name} looted ${k.name}'s kite`);
         publish(true); updateHud();
         break;
@@ -1000,11 +1156,13 @@ function setStatus(){
   else t = netBad ? "⚠ " + netBad : `${roomLabel()} · ${humans + 1} flying`;
   $("status").textContent = t;
 }
-const roomLabel = () => !net ? "Practice" : (net.room === "main" || /^public-/.test(net.room)) ? "Public sky" : "Room " + net.room.replace(/^dj-/, "");
+const roomLabel = () => !net ? "Practice" : roomMode() ? MODES[roomMode()].n : (net.room === "main" || /^public-/.test(net.room)) ? "Public sky" : "Room " + net.room.replace(/^dj-/, "");
 
 // ---------- kite drawing ----------
 function drawKite(k, alpha=1, label=true, at){
-  const c1 = PAL[k.d.c1], c2 = PAL[k.d.c2], mg = at ? 1 : mag();
+  const c1 = PAL[k.d.c1], c2 = PAL[k.d.c2]; let mg = (at ? 1 : mag())*(KTYPES[k.d.ky] || KTYPES[1]).s;
+  if (!at){ const dd = Math.hypot(k.x - k.ox, k.y - HAND_Y); mg *= 1/(1 + Math.max(0, dd - 450)/1300); mg = Math.max(mg, 15/(view.s*74)); }   // distance makes a kite smaller, but a far one stays a visible dot
+  if (!at && k !== me) alpha *= 1 - clamp(Math.hypot(k.x - k.ox, k.y - HAND_Y)/9000, 0, .62);
   ctx.save(); ctx.globalAlpha = alpha;
   if (at) ctx.translate(at[0], at[1]); else ctx.translate(k.x, k.y);
   ctx.scale(mg, mg);
@@ -1027,6 +1185,13 @@ function drawKite(k, alpha=1, label=true, at){
   else if (pat === 3){ ctx.save(); ctx.rotate(-0.75); ctx.fillRect(-60, -8, 120, 7); ctx.fillRect(-60, 6, 120, 7); ctx.restore(); }
   else if (pat === 4){ ctx.beginPath(); ctx.arc(0, T+17, 13, 0, Math.PI*2); ctx.fill(); ctx.fillRect(-R, MY+18, 2*R, 5); }
   else if (pat === 5){ for (const [x,y] of [[0,-20],[-14,-4],[14,-4],[0,10],[-7,22],[7,22],[0,-6]]){ ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI*2); ctx.fill(); } }
+  else if (pat === 7){ for (let y = T; y < B; y += 16) ctx.fillRect(-R-5, y, 2*R+10, 7); }
+  else if (pat === 8){ ctx.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 7 : 19; ctx.lineTo(Math.cos(a)*r, -4 + Math.sin(a)*r); } ctx.closePath(); ctx.fill(); }
+  else if (pat === 9){ ctx.beginPath(); ctx.moveTo(0, 14); ctx.bezierCurveTo(-26, -4, -12, -24, 0, -9); ctx.bezierCurveTo(12, -24, 26, -4, 0, 14); ctx.fill(); }
+  else if (pat === 10){ for (let y = T; y < B; y += 14) for (let x = -R; x < R; x += 14) if (((x + R)/14 + (y - T)/14) % 2 < 1) ctx.fillRect(x, y, 14, 14); }
+  else if (pat === 11){ ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(22, -4); ctx.lineTo(0, 22); ctx.lineTo(-22, -4); ctx.closePath(); ctx.fill(); ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(0, -17); ctx.lineTo(11, -4); ctx.lineTo(0, 9); ctx.lineTo(-11, -4); ctx.closePath(); ctx.fill(); }
+  else if (pat === 12){ ctx.beginPath(); ctx.arc(0, -4, 9, 0, Math.PI*2); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = c2; for (let i = 0; i < 12; i++){ const a = i*Math.PI/6; ctx.beginPath(); ctx.moveTo(Math.cos(a)*13, -4 + Math.sin(a)*13); ctx.lineTo(Math.cos(a)*34, -4 + Math.sin(a)*34); ctx.stroke(); } }
+  else if (pat === 13){ ctx.fillStyle = "#16A34A"; ctx.fillRect(-R-5, T-5, 2*R+10, 26); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(-R-5, T+21, 2*R+10, 26); ctx.fillStyle = "#F77F00"; ctx.fillRect(-R-5, T+47, 2*R+10, 40); ctx.fillStyle = "#1D4ED8"; ctx.beginPath(); ctx.arc(0, T+34, 6, 0, Math.PI*2); ctx.fill(); }
   else { ctx.beginPath(); ctx.ellipse(0, -2, 20, 10, 0, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(0, -2, 6, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(2, -4, 1.8, 0, Math.PI*2); ctx.fill(); }
   const g = ctx.createLinearGradient(-R, T, R, B);
   g.addColorStop(0, "rgba(255,255,255,.28)"); g.addColorStop(.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(43,26,18,.22)");
@@ -1043,56 +1208,111 @@ function drawKite(k, alpha=1, label=true, at){
   }
   ctx.fillStyle = "rgba(43,26,18,.8)";
   ctx.beginPath(); ctx.arc(0, -14, 1.8, 0, Math.PI*2); ctx.arc(0, 16, 1.8, 0, Math.PI*2); ctx.fill();
+  if (k.d.ky === 2){ ctx.fillStyle = "#FACC15"; ctx.strokeStyle = "rgba(43,26,18,.7)"; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-9, T+17); ctx.lineTo(-9, T+8); ctx.lineTo(-4.5, T+13); ctx.lineTo(0, T+5); ctx.lineTo(4.5, T+13); ctx.lineTo(9, T+8); ctx.lineTo(9, T+17); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   ctx.restore();
   if (label){
     ctx.save(); ctx.globalAlpha = alpha;
-    ctx.translate(k.x, k.y); ctx.scale(mg, mg);
+    const lm = at ? 1 : magUI(), oy = -(46*mg/lm + 26);
+    ctx.translate(k.x, k.y); ctx.scale(lm, lm);
     ctx.font = "600 17px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
-    const t = k === me ? "You" : k.name, w = ctx.measureText(t).width + 14;
+    const dm = Math.hypot(k.x - k.ox, k.y - HAND_Y)/10;
+    let t = k === me ? "You" : k.name; if (!at && dm > 600) t += " · " + (dm >= 1000 ? (dm/1000).toFixed(1) + " km" : Math.round(dm) + " m");
+    const w = ctx.measureText(t).width + 14;
     ctx.fillStyle = k === me ? "rgba(245,158,11,.95)" : "rgba(43,26,18,.72)";
-    roundRect(-w/2, -72, w, 22, 7); ctx.fill();
-    ctx.fillStyle = k === me ? "#2B1A12" : "#FFF8E8"; ctx.fillText(t, 0, -55);
+    roundRect(-w/2, oy, w, 22, 7); ctx.fill();
+    ctx.fillStyle = k === me ? "#2B1A12" : "#FFF8E8"; ctx.fillText(t, 0, oy + 17);
     ctx.restore();
   }
 }
 function drawMyThread(wind){
-  const p = threadPts(me, wind, 16);
+  const c = threadCtl(me, wind);
   ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.strokeStyle = skyNow === "night" ? ((me.fb & 2) ? "rgba(255,240,210,.85)" : "rgba(255,240,210,.55)") : ((me.fb & 2) ? "rgba(43,26,18,.88)" : "rgba(43,26,18,.6)");
-  ctx.lineWidth = 1.6;
-  const hx = hand.x, hy = hand.y - 18*hand.u;
-  ctx.beginPath(); ctx.moveTo(hx, hy);
-  for (const q of p){ const [sx, sy] = W2S(q[0], q[1]); if (sy < hy - 6) ctx.lineTo(sx, sy); }
-  ctx.stroke(); ctx.restore();
+  const hx = hand.x, hy = hand.y - 18*hand.u, [ex, ey] = W2S(c.x2, c.y2);
+  // drawn as one smooth curve from your hand to the kite (no corner where it used to leave the roof)
+  const mx = (hx + ex)/2 + (c.cx - (c.x0 + c.x2)/2)*view.s, my = (hy + ey)/2 + (c.cy - (c.y0 + c.y2)/2)*view.s;
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(mx, Math.min(my, Math.max(hy, ey) + 6), ex, ey);
+  strokeTh(me, 1.6, me.fb & 2); ctx.restore();
+}
+function strokeTh(k, lw, bold){
+  const th = THREADS[k.d.th] || THREADS[0], night = skyNow === "night";
+  let c = th[1];
+  if (night && th[2] === "dark"){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = lw + 1.6; ctx.stroke(); ctx.restore(); if (th[1] !== "#1A1A1A") c = shade(th[1], .1); }   // keep the real colour, add a glow so it shows in the dark
+  if (!night && th[2] === "light"){ ctx.save(); ctx.strokeStyle = "rgba(43,26,18,.4)"; ctx.lineWidth = lw + 1.3; ctx.stroke(); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha *= bold ? 1 : .82; ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.stroke(); ctx.restore();
 }
 function drawThread(k, wind, from){
   const p = threadPts(k, wind, 16);
-  ctx.strokeStyle = skyNow === "night" ? ((k.fb & 2) ? "rgba(255,240,210,.85)" : "rgba(255,240,210,.55)") : ((k.fb & 2) ? "rgba(43,26,18,.88)" : "rgba(43,26,18,.6)");
-  ctx.lineWidth = 1.6*clamp(.7/view.s, 1, 3);
+  const lw = 1.6*clamp(.7/view.s, 1, 3);
   ctx.beginPath();
   if (from){ ctx.moveTo(from[0], from[1]); ctx.lineTo(p[0][0], p[0][1]); } else ctx.moveTo(p[0][0], p[0][1]);
   for (const q of p) ctx.lineTo(q[0], q[1]);
-  ctx.stroke();
+  strokeTh(k, lw, k.fb & 2);
 }
 // a small flier on a rooftop, holding the line (world units)
 function drawFlier(x, feetY, d, hx, hy, s=1, g=ctx){
-  const skin = SKINS[d.sk], kurta = PAL[d.kc];
+  const skin = SKINS[d.sk], skD = shade(skin, -.2), skL = shade(skin, .1), kurta = PAL[d.kc], kD = shade(kurta, -.24), kL = shade(kurta, .12);
+  const Y = v => feetY - v*s, th = THREADS[d.th] || THREADS[0];
+  const cream = d.kc === 13 ? "#D8CDB4" : "#F1EBDC";
   g.save(); g.lineCap = "round"; g.lineJoin = "round";
-  g.strokeStyle = "#EDE6D6"; g.lineWidth = 7*s;
-  g.beginPath(); g.moveTo(x-5*s, feetY); g.lineTo(x-3*s, feetY-24*s); g.moveTo(x+5*s, feetY); g.lineTo(x+3*s, feetY-24*s); g.stroke();
-  g.fillStyle = kurta;
-  g.beginPath(); g.moveTo(x-11*s, feetY-20*s); g.lineTo(x-9*s, feetY-50*s); g.quadraticCurveTo(x, feetY-55*s, x+9*s, feetY-50*s); g.lineTo(x+11*s, feetY-20*s); g.closePath(); g.fill();
-  g.strokeStyle = kurta; g.lineWidth = 5.5*s;
-  g.beginPath(); g.moveTo(x-8*s, feetY-47*s); g.lineTo(hx - 2*s, hy + 2*s); g.moveTo(x+8*s, feetY-47*s); g.lineTo(hx + 2*s, hy + 2*s); g.stroke();
-  g.fillStyle = skin; g.beginPath(); g.arc(hx, hy, 3.4*s, 0, Math.PI*2); g.fill();
-  g.beginPath(); g.arc(x, feetY-61*s, 8*s, 0, Math.PI*2); g.fill();
-  g.fillStyle = "#1F140D"; g.beginPath(); g.arc(x, feetY-64*s, 8.2*s, Math.PI*1.05, Math.PI*1.95); g.fill();
-  if (d.hat === 1){ g.fillStyle = "#F5F0E6"; g.beginPath(); g.ellipse(x, feetY-67*s, 8.5*s, 4.5*s, 0, Math.PI, 0); g.fill(); g.fillRect(x-8.5*s, feetY-68*s, 17*s, 2.5*s); }
-  else if (d.hat === 2){ g.fillStyle = PAL[d.c1]; g.beginPath(); g.ellipse(x, feetY-66*s, 8.6*s, 6*s, 0, Math.PI, 0); g.fill(); g.fillRect(x, feetY-67.5*s, 13*s, 3*s); }
-  else if (d.hat === 3){ g.fillStyle = PAL[d.c2] === "#FFF4D6" ? "#F59E0B" : PAL[d.c2]; g.beginPath(); g.ellipse(x, feetY-66*s, 10.5*s, 7*s, 0, Math.PI, 0); g.fill(); g.fillRect(x-10.5*s, feetY-67*s, 21*s, 3.5*s); }
-  // charkhi in the other hand
-  g.fillStyle = "#7A4A24"; g.beginPath(); g.arc(x - 15*s, feetY-30*s, 5.5*s, 0, Math.PI*2); g.fill();
-  g.fillStyle = PAL[d.c1]; g.beginPath(); g.arc(x - 15*s, feetY-30*s, 3.2*s, 0, Math.PI*2); g.fill();
+  // ground shadow
+  g.fillStyle = "rgba(30,18,10,.24)"; g.beginPath(); g.ellipse(x + 2*s, feetY + 1.5*s, 16*s, 3.4*s, 0, 0, Math.PI*2); g.fill();
+  // chappals
+  g.fillStyle = "#4A2E1A";
+  g.beginPath(); g.ellipse(x - 6*s, Y(1.6), 6.4*s, 2.6*s, 0, 0, Math.PI*2); g.ellipse(x + 7*s, Y(1.6), 6.4*s, 2.6*s, 0, 0, Math.PI*2); g.fill();
+  g.fillStyle = skin; g.beginPath(); g.ellipse(x - 5*s, Y(3.4), 3.6*s, 1.8*s, 0, 0, Math.PI*2); g.ellipse(x + 8*s, Y(3.4), 3.6*s, 1.8*s, 0, 0, Math.PI*2); g.fill();
+  // baggy shalwar, with folds
+  const sw = g.createLinearGradient(x - 13*s, 0, x + 13*s, 0); sw.addColorStop(0, shade(cream, -.14)); sw.addColorStop(.5, cream); sw.addColorStop(1, shade(cream, -.1));
+  g.fillStyle = sw; g.strokeStyle = "rgba(43,26,18,.4)"; g.lineWidth = .7*s;
+  g.beginPath(); g.moveTo(x - 12*s, Y(38)); g.lineTo(x + 12*s, Y(38)); g.lineTo(x + 13.5*s, Y(5)); g.lineTo(x + 2*s, Y(4)); g.lineTo(x, Y(22)); g.lineTo(x - 2*s, Y(4)); g.lineTo(x - 12.5*s, Y(5)); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(43,26,18,.16)"; g.beginPath();
+  for (const [a, b, c2] of [[-8, -9, 30], [-5, -6, 24], [7, 8, 30], [5, 6, 24]]){ g.moveTo(x + a*s, Y(c2)); g.quadraticCurveTo(x + (a + 1)*s, Y(15), x + b*s, Y(6)); }
+  g.stroke();
+  // kurta, knee length with side slits
+  const kg = g.createLinearGradient(x - 13*s, 0, x + 13*s, 0); kg.addColorStop(0, kD); kg.addColorStop(.35, kL); kg.addColorStop(1, kD);
+  g.fillStyle = kg; g.strokeStyle = "rgba(43,26,18,.5)"; g.lineWidth = .8*s;
+  g.beginPath(); g.moveTo(x - 11*s, Y(61)); g.quadraticCurveTo(x, Y(64), x + 11*s, Y(61)); g.lineTo(x + 12*s, Y(46)); g.lineTo(x + 14.5*s, Y(27)); g.lineTo(x + 1*s, Y(25)); g.lineTo(x - 1*s, Y(25)); g.lineTo(x - 14.5*s, Y(27)); g.lineTo(x - 12*s, Y(46)); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(43,26,18,.2)"; g.beginPath(); g.moveTo(x, Y(58)); g.lineTo(x, Y(26)); g.moveTo(x - 6*s, Y(44)); g.quadraticCurveTo(x - 7*s, Y(36), x - 9*s, Y(28)); g.moveTo(x + 6*s, Y(44)); g.quadraticCurveTo(x + 7*s, Y(36), x + 9*s, Y(28)); g.stroke();
+  g.fillStyle = "rgba(255,255,255,.78)"; for (const v of [55, 49, 43]){ g.beginPath(); g.arc(x, Y(v), .9*s, 0, Math.PI*2); g.fill(); }
+  // neck and collar
+  g.fillStyle = skD; g.fillRect(x - 3*s, Y(67), 6*s, 7*s);
+  g.fillStyle = skin; g.beginPath(); g.moveTo(x - 3.5*s, Y(61)); g.lineTo(x + 3.5*s, Y(61)); g.lineTo(x, Y(54)); g.closePath(); g.fill();
+  g.strokeStyle = kD; g.lineWidth = 1.6*s; g.beginPath(); g.moveTo(x - 5*s, Y(62)); g.lineTo(x, Y(54)); g.lineTo(x + 5*s, Y(62)); g.stroke();
+  // arm holding the dor (two-segment, elbow bent)
+  const sx = x + 10*s, sy = Y(58), ex = (sx + hx)/2 + 5*s, ey = (sy + hy)/2 + 9*s;
+  g.strokeStyle = kD; g.lineWidth = 7.6*s; g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.lineTo(hx - 1*s, hy + 3*s); g.stroke();
+  g.strokeStyle = kurta; g.lineWidth = 6.2*s; g.stroke();
+  g.fillStyle = skin; g.strokeStyle = skD; g.lineWidth = .7*s; g.beginPath(); g.arc(hx, hy, 3.5*s, 0, Math.PI*2); g.fill(); g.stroke();
+  g.strokeStyle = skD; g.lineWidth = .6*s; g.beginPath(); g.moveTo(hx - 1.5*s, hy - 2.4*s); g.lineTo(hx - 1.5*s, hy + .6*s); g.moveTo(hx + .7*s, hy - 3*s); g.lineTo(hx + .7*s, hy); g.stroke();
+  // other arm with the charkhi
+  const lx = x - 15*s, ly = Y(36), lex = x - 15*s, ley = Y(47);
+  g.strokeStyle = kD; g.lineWidth = 7.6*s; g.beginPath(); g.moveTo(x - 10*s, Y(58)); g.lineTo(lex, ley); g.lineTo(lx + 1*s, ly); g.stroke();
+  g.strokeStyle = kurta; g.lineWidth = 6.2*s; g.stroke();
+  g.fillStyle = "#7A4A24"; g.beginPath(); g.arc(lx - 3*s, ly + 1*s, 6.6*s, 0, Math.PI*2); g.fill();
+  g.fillStyle = th[1]; g.beginPath(); g.arc(lx - 3*s, ly + 1*s, 4.6*s, 0, Math.PI*2); g.fill();
+  g.strokeStyle = "#E7C38A"; g.lineWidth = .8*s; g.beginPath(); for (let i = 0; i < 4; i++){ const a = i*Math.PI/4; g.moveTo(lx - 3*s + Math.cos(a)*6*s, ly + 1*s + Math.sin(a)*6*s); g.lineTo(lx - 3*s - Math.cos(a)*6*s, ly + 1*s - Math.sin(a)*6*s); } g.stroke();
+  g.fillStyle = skin; g.beginPath(); g.arc(lx, ly, 3.2*s, 0, Math.PI*2); g.fill();
+  // head, tilted back to watch the kite
+  g.save(); g.translate(x, Y(66)); g.rotate(-.14);
+  const hg = g.createRadialGradient(-2*s, -9*s, 1*s, 0, -6*s, 11*s); hg.addColorStop(0, skL); hg.addColorStop(.6, skin); hg.addColorStop(1, skD);
+  g.fillStyle = hg; g.strokeStyle = "rgba(43,26,18,.45)"; g.lineWidth = .7*s;
+  g.beginPath(); g.ellipse(0, -7*s, 7.2*s, 8.6*s, 0, 0, Math.PI*2); g.fill(); g.stroke();
+  g.fillStyle = skD; g.beginPath(); g.ellipse(-6.6*s, -6.5*s, 1.6*s, 2.6*s, 0, 0, Math.PI*2); g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.ellipse(-1.8*s, -9*s, 1.5*s, 1.1*s, 0, 0, Math.PI*2); g.ellipse(3.2*s, -9*s, 1.5*s, 1.1*s, 0, 0, Math.PI*2); g.fill();
+  g.fillStyle = "#1A100A"; g.beginPath(); g.arc(-1.4*s, -9.5*s, .85*s, 0, Math.PI*2); g.arc(3.6*s, -9.5*s, .85*s, 0, Math.PI*2); g.fill();
+  g.strokeStyle = "#1F140D"; g.lineWidth = .8*s; g.beginPath(); g.moveTo(-3.6*s, -11.2*s); g.lineTo(-.4*s, -11.7*s); g.moveTo(1.8*s, -11.7*s); g.lineTo(5*s, -11.2*s); g.stroke();
+  g.strokeStyle = skD; g.lineWidth = .8*s; g.beginPath(); g.moveTo(.8*s, -8.5*s); g.lineTo(1.8*s, -5.4*s); g.lineTo(.4*s, -5*s); g.stroke();
+  g.strokeStyle = "#7A3B2E"; g.lineWidth = .9*s; g.beginPath(); g.moveTo(-1.6*s, -2.6*s); g.quadraticCurveTo(.8*s, -1.6*s, 3.2*s, -2.8*s); g.stroke();
+  g.fillStyle = "rgba(20,12,8,.35)"; g.beginPath(); g.ellipse(0, -1.2*s, 4.5*s, 2.4*s, 0, 0, Math.PI); g.fill();     // light stubble
+  g.fillStyle = "#1F140D"; g.beginPath(); g.ellipse(0, -9.5*s, 7.7*s, 7.9*s, 0, Math.PI*1.02, Math.PI*1.98); g.fill();
+  g.beginPath(); g.ellipse(-5.8*s, -9*s, 2*s, 4*s, 0, 0, Math.PI*2); g.fill();
+  if (d.hat === 1){ g.fillStyle = "#F7F2E6"; g.strokeStyle = "rgba(43,26,18,.4)"; g.lineWidth = .6*s; g.beginPath(); g.ellipse(0, -14*s, 8.1*s, 5.8*s, 0, Math.PI, 0); g.lineTo(8.1*s, -12.5*s); g.lineTo(-8.1*s, -12.5*s); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#C9A55A"; for (let i = -3; i <= 3; i++){ g.beginPath(); g.arc(i*2.1*s, -13.2*s, .55*s, 0, Math.PI*2); g.fill(); } }
+  else if (d.hat === 2){ g.fillStyle = PAL[d.c1]; g.beginPath(); g.ellipse(0, -14*s, 8.2*s, 6.4*s, 0, Math.PI, 0); g.closePath(); g.fill(); g.fillStyle = shade(PAL[d.c1], -.22); g.beginPath(); g.moveTo(2*s, -13.2*s); g.quadraticCurveTo(10*s, -14.5*s, 13*s, -11.6*s); g.lineTo(2*s, -11.4*s); g.closePath(); g.fill(); }
+  else if (d.hat === 3){ const pc = PAL[d.c2] === "#FFF4D6" ? "#F59E0B" : PAL[d.c2]; g.fillStyle = pc; g.strokeStyle = shade(pc, -.28); g.lineWidth = .7*s;
+    for (let i = 0; i < 3; i++){ g.beginPath(); g.ellipse(0, (-15.5 + i*2.2)*s, (10.4 - i*.3)*s, 4.2*s, 0, 0, Math.PI*2); g.fill(); g.stroke(); }
+    g.beginPath(); g.ellipse(0, -19.5*s, 7.6*s, 4.4*s, 0, Math.PI, 0); g.fill(); g.stroke();
+    g.fillStyle = shade(pc, -.12); g.beginPath(); g.moveTo(-9*s, -13*s); g.quadraticCurveTo(-14*s, -6*s, -12*s, 4*s); g.lineTo(-8*s, 3*s); g.quadraticCurveTo(-9*s, -5*s, -7*s, -11*s); g.closePath(); g.fill(); }
+  g.restore();
   g.restore();
 }
 function stepFalling(k, dt, wind){
@@ -1204,17 +1424,16 @@ function drawForeground(now, dt){
   }
   const chx = hand.cx - 250*u, chy = ch - 96*u;
   if (me.st === "f"){
-    ctx.strokeStyle = skyNow === "night" ? "rgba(255,240,210,.9)" : "rgba(43,26,18,.85)"; ctx.lineWidth = 1.6*u;
     ctx.beginPath(); ctx.moveTo(hand.x, hand.y - 18*u);
     ctx.quadraticCurveTo((hand.x + hand.lx)/2, Math.max(hand.y, hand.ly) + 34*u, hand.lx, hand.ly - 12*u);
     ctx.quadraticCurveTo((hand.lx + chx)/2, Math.max(hand.ly, chy) + 30*u, chx, chy - 36*u);
-    ctx.stroke();
+    strokeTh(me, 1.6*u, true);
   }
-  drawCharkhi(chx, chy, u, hand.rot, col(me));
+  drawCharkhi(chx, chy, u, hand.rot, (THREADS[me.d.th] || THREADS[0])[1]);
   drawHand(hand.lx, hand.ly, -1, true, u, me.d);
   drawHand(hand.x, hand.y, 1, me.st === "f" && !hand.open, u, me.d);
   let txt, bg = "rgba(43,26,18,.78)", fg = "#FFF8E8";
-  if (me.st !== "f") txt = `New kite in ${Math.max(0, Math.ceil((me.respawnAt - now)/1000))}…`;
+  if (me.st !== "f") txt = isOut(me) ? "Out · watching" : `New kite in ${Math.max(0, Math.ceil((me.respawnAt - now)/1000))}…`;
   else {
     const fb = me.fb, parts = []; if (fb & 1) parts.push("Udao"); if (fb & 2) parts.push("KHAINCH!"); if (fb & 4) parts.push("Dheel");
     txt = parts.length ? parts.join(" + ") : "Holding"; if (fb & 2){ bg = "rgba(245,158,11,.95)"; fg = "#2B1A12"; } }
@@ -1287,6 +1506,79 @@ const sfx = (() => {
   };
 })();
 function soundIcon(){ $("snd-waves").style.display = sfx.on ? "" : "none"; $("snd").setAttribute("aria-label", sfx.on ? "Sound on" : "Sound off"); }
+// ---------- Basant music (made in the browser; drop a music.mp3 next to index.html to use your own song instead) ----------
+const music = (() => {
+  let A = null, out, timer = 0, step = 0, nextT = 0, on = true, running = false, file = null, fileTried = false, fileOk = false;
+  try { on = localStorage.getItem("dorjung-music") !== "off"; } catch(e) {}
+  const ROOT = 130.81;                                  // C3
+  const hz = n => ROOT*2*Math.pow(2, n/12);             // n = semitones above C4
+  const PH = [
+    [12,-1,9,7, 9,-1,7,4, 2,4,7,-1, 4,2,0,-1],
+    [4,-1,7,9, 12,-1,9,7, 9,12,14,-1, 12,9,7,-1],
+    [14,-1,12,9, 12,-1,9,7, 4,7,9,-1, 7,4,2,-1],
+    [7,9,12,-1, 14,12,9,7, 9,-1,7,4, 2,-1,0,-1]];
+  const KICK = [1,0,0,1, 0,0,1,0, 1,0,0,0, 1,0,1,0], SLAP = [0,0,1,0, 0,1,0,0, 0,0,1,0, 0,1,0,1];
+  function noiseBuf(){ const b = A.createBuffer(1, A.sampleRate, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; return b; }
+  let nb = null;
+  function pluck(f, t, v, len){
+    for (const [det, w] of [[1, v], [1.004, v*.6]]){
+      const o = A.createOscillator(), g = A.createGain(), fl = A.createBiquadFilter();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(f*det*1.03, t); o.frequency.exponentialRampToValueAtTime(f*det, t + .05);
+      fl.type = "lowpass"; fl.frequency.setValueAtTime(5200, t); fl.frequency.exponentialRampToValueAtTime(900, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(w, t + .008); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(fl); fl.connect(g); g.connect(out); o.start(t); o.stop(t + len + .05);
+    }
+  }
+  function thump(t, f, v, len){ const o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f*1.8, t); o.frequency.exponentialRampToValueAtTime(f, t + .06); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .02); }
+  function hiss(t, f, v, len, q){ const s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = nb; b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random()*.5); s.stop(t + len + .02); }
+  const SP = 60/112/2;                                   // eighth-note length
+  function tick(){
+    if (!A) return;
+    if (nextT < A.currentTime - .1) nextT = A.currentTime + .05;
+    while (nextT < A.currentTime + .25){
+      const i = step % 16, bar = Math.floor(step/16) % 8, ph = PH[[0,0,1,1,2,2,3,0][bar]], t = nextT;
+      const n = ph[i]; if (n >= 0) pluck(hz(n), t, .17, SP*(n === ph[(i+1)%16] ? 1.2 : 2.6));
+      if (i % 2 === 1 && n >= 0 && ph[(i+3)%16] >= 0 && Math.random() < .35) pluck(hz(n + 12), t + SP*.5, .06, SP);
+      if (KICK[i]) thump(t, 70, .55, .22);
+      if (SLAP[i]) { hiss(t, 1800, .16, .09, 1.4); thump(t, 140, .2, .12); }
+      hiss(t, 7000, i % 2 ? .06 : .035, .05, 2);
+      if (i === 0){ for (const [f, v] of [[hz(-12), .05], [hz(-5), .035]]){ const o = A.createOscillator(), g = A.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + .3); g.gain.linearRampToValueAtTime(0.0001, t + SP*16); o.connect(g); g.connect(out); o.start(t); o.stop(t + SP*16 + .05); } }
+      nextT += SP; step++;
+    }
+  }
+  function ensure(){
+    if (A) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { A = new AC(); } catch(e) { return false; }
+    out = A.createGain(); out.gain.value = 0; out.connect(A.destination); nb = noiseBuf(); return true;
+  }
+  function fade(to, sec){ if (A){ const t = A.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(to, t + sec); } if (file) file.volume = to ? .55 : 0; }
+  function tryFile(){
+    if (fileTried) return; fileTried = true;
+    try { fetch("music.mp3", {method:"HEAD"}).then(r => { if (r.ok){ file = new Audio("music.mp3"); file.loop = true; fileOk = true; if (running && on) file.play().catch(() => {}); if (running && on && A){ fade(0, .1); } } }).catch(() => {}); } catch(e) {}
+  }
+  function start(){
+    if (!on || playing_() || running) return;
+    if (!ensure()) return;
+    if (A.state === "suspended") A.resume().catch(() => {});
+    running = true; nextT = A.currentTime + .1; step = 0; clearInterval(timer); timer = setInterval(tick, 40);
+    fade(.5, 1.5); tryFile();
+    if (fileOk && file){ file.volume = .55; file.play().catch(() => {}); fade(0, .1); }
+  }
+  function stop(sec){ if (!running) return; running = false; fade(0, sec || .8); if (file) file.pause(); setTimeout(() => { if (!running){ clearInterval(timer); } }, ((sec || .8) + .2)*1000); }
+  const playing_ = () => document.body.classList.contains("playing");
+  function paint(){ const b = $("musBtn"); if (b){ b.classList.toggle("off", !on); b.setAttribute("aria-pressed", on); } }
+  return {
+    start, stop, paint,
+    toggle(){ on = !on; try { localStorage.setItem("dorjung-music", on ? "on" : "off"); } catch(e) {} if (on) start(); else stop(.4); paint(); return on; },
+    get on(){ return on; }
+  };
+})();
+music.paint();
+$("musBtn").addEventListener("click", e => { e.stopPropagation(); music.toggle(); });
+// browsers only allow sound after a first tap, so the music begins on the first touch of the page
+const firstTouch = e => { if (e.target && e.target.closest && e.target.closest("#musBtn")) return; removeEventListener("pointerdown", firstTouch); removeEventListener("keydown", firstTouch); music.start(); };
+addEventListener("pointerdown", firstTouch); addEventListener("keydown", firstTouch);
 $("snd").addEventListener("click", () => { sfx.init(); sfx.toggle(); soundIcon(); });
 soundIcon();
 
@@ -1367,13 +1659,13 @@ function firebaseLib(){
   fbP.catch(() => { fbP = null; });
   return fbP;
 }
-async function firebasePublicRoom(){
+async function firebasePublicRoom(pre = "public"){
   const f = await firebaseLib(), m = f.m;
   for (let i = 1; i <= 8; i++){
-    const s = await m.get(m.ref(f.db, `rooms/public-${i}/p`));
-    if (s.size < 10) return "public-" + i;
+    const s = await m.get(m.ref(f.db, `rooms/${pre}-${i}/p`));
+    if (s.size < 10) return pre + "-" + i;
   }
-  return "public-" + (1 + Math.floor(Math.random()*8));
+  return pre + "-" + (1 + Math.floor(Math.random()*8));
 }
 async function connectFirebase(room){
   const f = await firebaseLib(), m = f.m;
@@ -1448,7 +1740,7 @@ function upsertRemote(key, n, d, k, bot){
     const mine = cb && (cb === myId() ? me : bots.find(b => b.id === cb));
     if (mine && scoring()){
       const bonus = award(mine);
-      if (mine === me){ slowmo(.7); showBanner("BO KATA!", `You cut ${r.name}'s kite · +${3 + bonus}${bonus ? " streak!" : ""}`); sfx.cut(true); pushFeed(`${me.name} cut ${r.name}`); publish(true); }
+      if (mine === me){ slowmo(.7); showBanner("BO KATA!", `You cut ${r.name}'s kite${mine.lastM ? " with " + mine.lastM : ""} · +${3 + bonus}${bonus ? " streak!" : ""}`); sfx.cut(true); pushFeed(`${me.name} cut ${r.name}${mine.lastM ? " with " + mine.lastM : ""}`); publish(true); }
       else pushFeed(`${mine.name} cut ${r.name}`);
       updateHud();
     } else { const cutter = remotes.get(cb); pushFeed(`${cutter ? cutter.name : "Someone"} cut ${r.name}`); }
@@ -1508,16 +1800,19 @@ function viewMatch(){
   return lastHostM ? sanitizeM(lastHostM) : hostM;
 }
 function startMatch(r, sky, botsOn){
-  hostM = {id: hostM.id + 1, r, ph: r === "free" ? "lobby" : "count", t: netNow(), sky, bots: botsOn};
+  hostM = {id: hostM.id + 1, r, ph: r === "free" ? "lobby" : "count", t: netNow(), sky: RULES[r].sky || sky, bots: botsOn};
   manageBots(); publish(true);
 }
 function hostTick(){
   if (!isHost()) return;
   const m = hostM, now = netNow(), R = RULES[m.r];
+  const rm = roomMode();
+  if (rm && m.ph === "lobby" && now - m.t > 6000 && everyone().filter(k => !k.bot).length >= 2){ startMatch(MODES[rm].rule, MODES[rm].sky, false); return; }  // mode rooms run on their own
   if (m.ph === "count" && now - m.t >= 3500){ m.ph = "live"; m.t = now; publish(true); }
   else if (m.ph === "live"){
     let done = R.dur && now - m.t >= R.dur;
     if (R.to) done = everyone().some(k => k.sc >= R.to);
+    if (R.lives){ const all = everyone(); if (all.length > 1 && all.filter(k => k.ls < R.lives).length <= 1) done = true; }
     if (done){ m.ph = "over"; m.t = now; publish(true); }
   } else if (m.ph === "over" && now - m.t >= 20000){ m.ph = "lobby"; m.r = "free"; m.t = now; publish(true); }
 }
@@ -1540,7 +1835,8 @@ function followMatch(){
   updateChrome();
 }
 function showResults(m){
-  const rows = everyone(), body = $("resBody"); body.textContent = "";
+  let rows = everyone(); const body = $("resBody"); body.textContent = "";
+  if (RULES[m.r].lives){ const L = RULES[m.r].lives; rows = rows.slice().sort((a, b) => (a.ls >= L) - (b.ls >= L) || b.pts - a.pts); }
   rows.forEach((k, i) => {
     const tr = document.createElement("tr"); if (k === me) tr.className = "me";
     const cells = [String(i + 1), null, k.sc, k.ls, k.pts];
@@ -1554,6 +1850,7 @@ function showResults(m){
   });
   const win = rows[0];
   $("resWinner").textContent = win ? (win === me ? "You won! Your dor ruled the sky." : `${win.name} wins with ${win.pts} points.`) : "";
+  if (RULES[m.r].alt && win) $("resWinner").textContent = `${win === me ? "You" : win.name} reached ${win.pts} m, the highest point in the sky.`;
   $("resTitle").textContent = RULES[m.r].n + " — over";
   $("resAgain").hidden = !isHost();
   $("resultsDlg").hidden = false;
@@ -1597,9 +1894,9 @@ function bindHold(id, key){
 }
 bindHold("b-fly","fly"); bindHold("b-khainch","kh"); bindHold("b-dheel","dh"); bindHold("b-left","left"); bindHold("b-right","right");
 const KEYMAP = {ArrowUp:"fly", KeyW:"fly", ArrowDown:"kh", KeyS:"kh", Space:"dh", ShiftLeft:"dh", ShiftRight:"dh", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right"};
-const dialogOpen = () => ["makerDlg","matchDlg","shareDlg","resultsDlg","tutDlg"].some(id => !$(id).hidden);
+const dialogOpen = () => ["makerDlg","matchDlg","shareDlg","resultsDlg","tutDlg","modesPage","modePage","howPage"].some(id => !$(id).hidden);
 addEventListener("keydown", e => {
-  if (e.key === "Escape"){ for (const id of ["makerDlg","matchDlg","shareDlg","resultsDlg","tutDlg"]) if (!$(id).hidden){ $(id).hidden = true; if (id === "makerDlg") refreshMini(); } return; }
+  if (e.key === "Escape"){ for (const id of ["makerDlg","matchDlg","shareDlg","resultsDlg","tutDlg","modesPage","modePage","howPage"]) if (!$(id).hidden){ $(id).hidden = true; if (id === "makerDlg") refreshMini(); } return; }
   if (!playing || dialogOpen() || ["INPUT","SELECT"].includes(document.activeElement?.tagName)) return;
   if (e.code === "BracketLeft" || e.code === "Minus"){ setZoom(zoom/1.1); return; }
   if (e.code === "BracketRight" || e.code === "Equal"){ setZoom(zoom*1.1); return; }
@@ -1647,16 +1944,18 @@ function refreshMaker(){
   const c = $("pv-flier"), g = c.getContext("2d");
   g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height);
   const s = c.width/90; g.setTransform(s,0,0,s,0,0);
-  drawFlier(45, 76, me.d, 52, 26, 0.95, g);
-  g.strokeStyle = "rgba(43,26,18,.6)"; g.lineWidth = .5; g.beginPath(); g.moveTo(52, 26); g.lineTo(88, 0); g.stroke();
+  drawFlier(40, 75, me.d, 48, 25, 0.8, g);
+  g.strokeStyle = THREADS[me.d.th][1]; g.lineWidth = .7; g.beginPath(); g.moveTo(48, 25); g.lineTo(88, 0); g.stroke();
   $("m-pt").querySelectorAll("canvas").forEach((cc, i) => previewKite(cc, {...me.d, pt:i}, 90));
-  for (const [id, key] of [["m-c1","c1"],["m-c2","c2"],["m-tl","tl"],["m-kc","kc"],["m-sk","sk"],["m-hat","hat"],["m-wr","wr"],["m-pt","pt"]])
+  for (const [id, key] of [["m-c1","c1"],["m-c2","c2"],["m-tl","tl"],["m-kc","kc"],["m-sk","sk"],["m-hat","hat"],["m-wr","wr"],["m-pt","pt"],["m-ky","ky"],["m-th","th"]])
     $(id).querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === me.d[key]));
 }
 function buildMaker(){
   const pick = (key, v) => { me.d[key] = v; refreshMaker(); };
   for (const [id, key, label] of [["m-c1","c1","Main colour"],["m-c2","c2","Second colour"],["m-tl","tl","Tail colour"],["m-kc","kc","Kurta colour"]])
     PAL.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", `${label}: ${PAL_NAMES[i]}`); b.title = PAL_NAMES[i]; b.addEventListener("click", () => pick(key, i)); $(id).appendChild(b); });
+  KTYPES.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t.n; b.title = t.note; b.addEventListener("click", () => pick("ky", i)); $("m-ky").appendChild(b); });
+  THREADS.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = t[1]; b.setAttribute("aria-label", "Dor colour: " + t[0]); b.title = t[0]; b.addEventListener("click", () => pick("th", i)); $("m-th").appendChild(b); });
   SKINS.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", "Skin tone " + (i+1)); b.addEventListener("click", () => pick("sk", i)); $("m-sk").appendChild(b); });
   for (const [id, key, list] of [["m-hat","hat",HATS],["m-wr","wr",WRISTS]])
     list.forEach((n, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.addEventListener("click", () => pick(key, i)); $(id).appendChild(b); });
@@ -1699,7 +1998,65 @@ function showTut(lang){
 }
 function enterHome(){ $("welcome").hidden = true; $("home").hidden = false; sfx.init(); }
 $("playNow").addEventListener("click", enterHome); $("playNow2").addEventListener("click", enterHome);
-$("howBtn").addEventListener("click", () => showTut("en"));
+// ---------- pages: game modes, each mode, and how to play ----------
+const PAGES = ["modesPage","modePage","howPage"];
+for (const id of PAGES){ const d = document.createElement("div"); d.className = "page"; d.id = id; d.hidden = true; $("stage").appendChild(d); }
+const closePages = () => PAGES.forEach(id => $(id).hidden = true);
+function openPage(id){ closePages(); $(id).hidden = false; $(id).scrollTop = 0; }
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ul = a => "<ul>" + a.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+function openModes(){
+  $("modesPage").innerHTML = `<div class="pg"><div class="pgtop"><button class="btn" type="button" data-act="close">← Back</button><button class="btn" type="button" data-act="how">How to play</button></div>
+    <h1>Game modes</h1><p class="lead">Pick how you want to fly. Each mode has its own rules, its own scoring and its own online sky. Tap a mode to see how it works.</p>
+    <div class="mgrid">` + Object.entries(MODES).map(([id, M]) => `<button class="mcard" type="button" data-mode="${id}"><div class="art" style="background:${M.bg}">${M.icon}</div><div class="bd"><span class="tg">${esc(M.tag)}</span><h3>${esc(M.n)}</h3><p>${esc(M.blurb)}</p></div></button>`).join("") + `</div></div>`;
+  openPage("modesPage");
+}
+function openMode(id){
+  const M = MODES[id], R = RULES[M.rule], mins = R.dur ? Math.round(R.dur/60000) + " min" : "";
+  const online = NET_KIND !== "none";
+  $("modePage").innerHTML = `<div class="pg"><div class="pgtop"><button class="btn" type="button" data-act="modes">← All modes</button></div>
+    <div class="mhero" style="background:${M.bg}"><div class="big">${M.icon}</div><div><span class="tg" style="display:inline-block;font:700 11px var(--body);letter-spacing:.07em;text-transform:uppercase;background:var(--ink);color:#FFF8E8;border-radius:99px;padding:3px 9px">${esc(M.tag)}${mins ? " · " + mins : R.to ? " · first to " + R.to : ""}</span><h1>${esc(M.n)}</h1><p>${esc(M.blurb)}</p></div></div>
+    <div class="two"><div class="panel"><h2>How it works</h2>${ul(M.how)}</div><div class="panel"><h2>Scoring</h2>${ul(M.pts)}</div></div>
+    <div class="panel"><h2>Tips</h2>${ul(M.tips)}</div>
+    <div class="pgact"><button class="go" type="button" data-play="online" ${online ? "" : "disabled"}>Play online</button><button class="go alt" type="button" data-play="practice">Practise with bots</button></div>
+    <p class="lead" style="margin-top:10px">${online ? "Online, you land in this mode's own sky with other players. The match starts by itself when a second flier joins." : "Online play is switched off in this copy. You can still practise with bots."}</p></div>`;
+  $("modePage").dataset.mode = id;
+  openPage("modePage");
+}
+function openHow(){
+  $("howPage").innerHTML = `<div class="pg"><div class="pgtop"><button class="btn" type="button" data-act="close">← Back</button><button class="btn" type="button" data-act="modes">Game modes</button><button class="btn" type="button" data-act="ur">Roman Urdu guide</button></div>
+    <h1>How to play</h1><p class="lead">Stand on your rooftop, fly your patang, hook other kites in a pecha and cut them loose. Here is everything you can press.</p>
+    <div class="two"><div class="panel"><h2>Keyboard</h2><table class="ktab">
+      <tr><td><kbd>↑</kbd><kbd>W</kbd></td><td><b>Udao</b>: fly the kite up and forward. A quick tap is a <b>tunka</b>. In a pecha, a tap is a <b>jhatka</b>.</td></tr>
+      <tr><td><kbd>←</kbd><kbd>→</kbd><kbd>A</kbd><kbd>D</kbd></td><td><b>Steer</b> the kite left and right.</td></tr>
+      <tr><td><kbd>↓</kbd><kbd>S</kbd></td><td><b>Khainch</b>: pull the line in hard. Best when you are <b>below</b> a rival.</td></tr>
+      <tr><td><kbd>Space</kbd><kbd>Shift</kbd></td><td><b>Dheel</b>: let line out. Best when you are <b>above</b> a rival.</td></tr>
+      <tr><td><kbd>[</kbd><kbd>]</kbd> <kbd>−</kbd><kbd>+</kbd></td><td>Zoom out and in. The mouse wheel works too.</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close a window.</td></tr></table></div>
+    <div class="panel"><h2>Phone and tablet</h2><table class="ktab">
+      <tr><td><span class="tbtn" style="background:#F59E0B">Udao</span></td><td>Big round button at the bottom right. Hold to fly, tap for a tunka or jhatka.</td></tr>
+      <tr><td><span class="tbtn" style="background:#FFD1D1">Khainch</span></td><td>Pull the line in.</td></tr>
+      <tr><td><span class="tbtn" style="background:#BFE3EE">Dheel</span></td><td>Let the line out.</td></tr>
+      <tr><td><span class="tbtn">◀ ▶</span></td><td>Arrows at the bottom left steer the kite.</td></tr>
+      <tr><td><span class="tbtn">⛶</span></td><td>Full screen. Play in landscape.</td></tr></table>
+      <p style="margin-top:10px">You can hold Udao, Khainch and Dheel together with several fingers.</p></div></div>
+    <div class="two"><div class="panel"><h2>Combine them</h2>${ul(["Udao + Dheel: run the kite away on a free line, and it climbs.","Udao + Khainch: drive the kite back hard and fast.","Khainch + Dheel: hold the line taut and steady.","Dheel alone: the kite floats up and drifts on the wind."])}</div>
+    <div class="panel"><h2>Pecha, step by step</h2>${ul(["Steer so your dor crosses a rival's. A ring shows you are hooked.","Above them? Hold Dheel. Below them? Hold Khainch.","Only a moving line cuts. A still line loses.","Green ring: you are cutting. Red ring: you are being cut, so change your move.","Dheel keeps your line slack and safer. Khainch bites hard but wears you faster.","When a kite is cut it falls. Sweep your own dor through it to loot it (lapetna)."])}</div></div>
+    <div class="two"><div class="panel"><h2>Points</h2>${ul(["Cut a kite: +3, with a streak bonus.","Loot a falling kite: +2.","Lose your kite: −1.","Some modes change this. See each mode's page."])}</div>
+    <div class="panel"><h2>Good to know</h2>${ul(["Pick your kite type, design and dor colour in Customise kite &amp; flier.".replace("&amp;","&"),"Grip drains when you hold Khainch and refills when you let go.","The wind (hawa) pushes every kite. Check the bar at the top.","Invite friends with Create room and send them the code."])}</div></div>
+    <div class="pgact"><button class="go" type="button" data-act="modes">See game modes</button></div></div>`;
+  openPage("howPage");
+}
+function leaveForPlay(){ closePages(); if (playing) leaveGame(); if (!$("welcome").hidden) enterHome(); }
+for (const id of PAGES) $(id).addEventListener("click", e => {
+  const t = e.target.closest("[data-act],[data-mode],[data-play]"); if (!t) return;
+  if (t.dataset.mode) return openMode(t.dataset.mode);
+  if (t.dataset.play){ const mid = $("modePage").dataset.mode; leaveForPlay(); return startGame(t.dataset.play, null, mid); }
+  const a = t.dataset.act;
+  if (a === "close") closePages(); else if (a === "modes") openModes(); else if (a === "how") openHow();
+  else if (a === "ur"){ closePages(); showTut("ur"); }
+});
+for (const [b, fn] of [["howBtn", openHow], ["btnHow", openHow], ["helpBtn", openHow], ["modesBtn", openModes], ["btnModes", openModes]]) $(b).addEventListener("click", fn);
 $("tutEn").addEventListener("click", () => showTut("en")); $("tutUr").addEventListener("click", () => showTut("ur"));
 $("tutDone").addEventListener("click", () => $("tutDlg").hidden = true); $("tutX").addEventListener("click", () => $("tutDlg").hidden = true);
 
@@ -1733,7 +2090,7 @@ function homeNote(){
 }
 let busy = false;
 function setBusy(b){ busy = b; for (const id of ["btnOnline","btnCreate","btnJoin","btnPractice","btnJoinLink"]) $(id).disabled = b || (NET_KIND === "none" && id !== "btnPractice"); }
-async function startGame(kind, code){
+async function startGame(kind, code, modeId){
   if (busy) return;
   sfx.init();
   if (matchMedia("(pointer: coarse)").matches) goFull();
@@ -1743,9 +2100,9 @@ async function startGame(kind, code){
   if (kind !== "practice"){
     setBusy(true); setNote("Connecting to the sky…");
     try {
-      if (NET_KIND === "local") n = await connectLocal(code || "public");
-      else if (NET_KIND === "firebase") n = await withTimeout(connectFirebase(code || await firebasePublicRoom()), 20000, "The server did not answer.");
-      else if (NET_KIND === "claude") n = await connectClaude(code ? "dj-" + code : null);
+      if (NET_KIND === "local") n = await connectLocal(code || (modeId ? modeId + "-1" : "public"));
+      else if (NET_KIND === "firebase") n = await withTimeout(connectFirebase(code || await firebasePublicRoom(modeId || "public")), 20000, "The server did not answer.");
+      else if (NET_KIND === "claude") n = await connectClaude(code ? "dj-" + code : modeId ? "dj-" + modeId + "-1" : null);
     } catch(e){
       setBusy(false); setNote((e && e.message ? e.message : "Could not connect.") + " You can still practise with bots.", true); return;
     }
@@ -1758,7 +2115,7 @@ async function startGame(kind, code){
   hostM = {id:0, r:"free", ph:"lobby", t:myJoin, sky: localSky, bots:true};
   seenM = {id:0, ph:"lobby"};
   for (const k of ["sc","ls","pts","streak","cn"]) me[k] = 0;
-  playing = true; document.body.classList.add("playing"); manageBots(); syncOrigin(); respawn(me);
+  playing = true; document.body.classList.add("playing"); music.stop(.6); manageBots(); syncOrigin(); respawn(me);
   $("home").hidden = true; $("pad-l").hidden = false; $("pad-r").hidden = false; $("keys").hidden = false;
   updateChrome(); setStatus(); updateHud();
   pushFeed(n ? `${me.name} joined ${roomLabel().toLowerCase()}` : `${me.name}'s kite is up!`);
@@ -1766,12 +2123,13 @@ async function startGame(kind, code){
   try { if (!localStorage.getItem("dorjung-tut")){ localStorage.setItem("dorjung-tut", "1"); showTut("en"); } } catch(e) {}
   if (n && code && NET_KIND === "firebase"){ try { const u = new URL(location.href); u.searchParams.set("room", code); history.replaceState(null, "", u); } catch(e) {} }
   if (n && kind === "create") openShare();
+  if (modeId && !n){ const M = MODES[modeId]; setTimeout(() => { if (playing && !net && isHost()) startMatch(M.rule, M.sky, true); }, 600); }   // practising a mode against bots
 }
 function leaveGame(){
   netBad = "";
   if (net){ try { net.leave(); } catch(e) {} }
   net = null; records.clear(); remotes.clear(); contacts.clear(); knownHumans.clear();
-  playing = false; document.body.classList.remove("playing"); for (const k in held) setHeld(k, false);
+  playing = false; document.body.classList.remove("playing"); setTimeout(() => music.start(), 400); for (const k in held) setHeld(k, false);
   hostM = {id:0, r:"free", ph:"lobby", t:Date.now(), sky: localSky, bots:true}; seenM = {id:0, ph:"lobby"};
   bots = []; manageBots();
   for (const id of ["pad-l","pad-r","keys","resultsDlg","matchDlg","shareDlg","tutDlg","pcard"]) $(id).hidden = true;
@@ -1797,7 +2155,7 @@ $("stage").addEventListener("wheel", e => { if (!playing || dialogOpen()) return
 function updateChrome(){
   $("leaveBtn").hidden = !playing; $("zoomIn").hidden = $("zoomOut").hidden = !playing;
   $("roomBtn").hidden = !playing || !net;
-  $("roomBtn").textContent = net ? (roomLabel() === "Public sky" ? "Public sky" : "Invite · " + net.room.replace(/^dj-/, "")) : "";
+  $("roomBtn").textContent = net ? (isPubRoom() ? roomLabel() : "Invite · " + net.room.replace(/^dj-/, "")) : "";
   $("matchBtn").hidden = !playing;
   updateMatchBtn();
 }
@@ -1815,7 +2173,7 @@ function updateMatchBtn(){
 }
 function openShare(){
   if (!net) return;
-  const code = net.room.replace(/^dj-/, ""), pub = roomLabel() === "Public sky";
+  const code = net.room.replace(/^dj-/, ""), pub = isPubRoom();
   let link = "";
   if (NET_KIND === "firebase"){ try { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("room", code); link = u.toString(); } catch(e) {} }
   $("shareCode").textContent = pub ? "PUBLIC" : code;
@@ -1889,7 +2247,8 @@ function updatePcard(){
   if (!playing || !myPecha){ if (!pc.hidden){ pc.hidden = true; pcKey = ""; } return; }
   const P = myPecha, win = P.mine >= P.theirs;
   const t = win ? "PECHA! You are cutting" : "PECHA! You are being cut";
-  let sub = (P.above ? "You are above: hold DHEEL" : "You are below: hold KHAINCH") + ". Add Udao to run, tap it for a jhatka.";
+  const mv = mname(me.fb), good = P.above ? (me.fb & 4) && !(me.fb & 2) : (me.fb & 2) && !(me.fb & 4);
+  let sub = (P.above ? "Above: DHEEL saws their line." : "Below: KHAINCH saws up through it.") + " Dheel = slack, safer. Khainch = hard bite, wears you faster." + (mv ? "  Now: " + mv + (good ? " ✓" : "") : "");
   if (P.mine < 0.08) sub = "Move your line! A still line loses. " + (P.above ? "Hold DHEEL." : "Hold KHAINCH.");
   const key = t + sub;
   if (key !== pcKey){ pcKey = key; $("pc-t").textContent = t; $("pc-s").textContent = sub; pc.className = "pcard " + (win ? "win" : "lose"); }
@@ -1916,16 +2275,17 @@ function frame(now){
       const tunka = tunkaQueued; tunkaQueued = false;
       if (tunka){ hand.jerk = 1; sfx.tunka(); jhatka(); }
       steer(me, {fly: held.fly, kh: held.kh, dh: held.dh, turn, tunka, hook: !!myPecha}, dt, wind);
-    } else if (now >= me.respawnAt){ respawn(me); publish(true); }
+    } else if (now >= me.respawnAt && !isOut(me)){ respawn(me); publish(true); }
     publish(false);
-    $("s-dor").textContent = Math.round(me.L/10) + " m · ht " + Math.max(0, Math.round((ROOF - me.y)/10)) + " m";
+    if (rr().alt && m.ph === "live" && me.st === "f") me.pts = Math.max(me.pts, Math.round((ROOF - me.y)/10));
+    { const dm = Math.round(me.L/10), hm = Math.max(0, Math.round((ROOF - me.y)/10)); $("s-dor").textContent = (dm >= 1000 ? (dm/1000).toFixed(2) + " km" : dm + " m") + " · ht " + (hm >= 1000 ? (hm/1000).toFixed(2) + " km" : hm + " m") + " · away " + (() => { const a = Math.round(Math.hypot(me.x - me.ox, me.y - HAND_Y)/10); return a >= 1000 ? (a/1000).toFixed(2) + " km" : a + " m"; })(); }
     const fill = $("stam"); fill.style.width = (me.stamina*100).toFixed(0) + "%";
     fill.style.background = me.stamina < .2 ? "#EF4444" : "#F59E0B";
   }
   const all = flying();
   for (const b of bots){
-    if (b.st === "f"){ botThink(b, dt, all); steer(b, b.inp, dt, wind); b.inp.tunka = false; }
-    else if (now >= b.respawnAt) respawn(b);
+    if (b.st === "f"){ botThink(b, dt, all); steer(b, b.inp, dt, wind); b.inp.tunka = false; if (rr().alt && m.ph === "live") b.pts = Math.max(b.pts, Math.round((ROOF - b.y)/10)); }
+    else if (now >= b.respawnAt && !isOut(b)) respawn(b);
   }
   for (const r of remotes.values()) if (r.st === "f"){
     const f = Math.min(1, dt*12);
@@ -1934,7 +2294,7 @@ function frame(now){
     if (r.grace > 0) r.grace -= dt;
   }
   doContacts(dt, wind);
-  if (shakeT > 0.4 && !reduceMotion){ const a = Math.min(3.5, shakeT*1.3); cv.style.transform = `translate(${((Math.random()-.5)*a).toFixed(1)}px,${((Math.random()-.5)*a).toFixed(1)}px)`; shaking = true; }
+  if (shakeT > 0.7 && !reduceMotion){ const a = Math.min(1.2, shakeT*.4); cv.style.transform = `translate(${((Math.random()-.5)*a).toFixed(1)}px,${((Math.random()-.5)*a).toFixed(1)}px)`; shaking = true; }
   else if (shaking){ cv.style.transform = ""; shaking = false; }
   updatePcard();
   const fallers = [];
@@ -1949,7 +2309,18 @@ function frame(now){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawSky(dt, wind, skyNow, now);
   const topY = -view.oy/view.s;
-  if (topY < -40){ ctx.fillStyle = `rgba(8,24,64,${clamp(-topY/2600, 0, 1)*0.4})`; ctx.fillRect(0, 0, cw, ch); }
+  if (topY < -40){ ctx.fillStyle = `rgba(8,24,64,${clamp(-topY/12000, 0, 1)*0.6})`; ctx.fillRect(0, 0, cw, ch); }
+  if (view.s < .4){ // altitude marks: you can see how far up the sky goes
+    const step = view.s < .12 ? 10000 : 5000, night = skyNow === "night";
+    ctx.save(); ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.setLineDash([6,8]); ctx.lineWidth = 1;
+    ctx.strokeStyle = night ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.5)"; ctx.fillStyle = night ? "rgba(255,255,255,.65)" : "rgba(255,255,255,.9)";
+    for (let n = 1; n < 40; n++){
+      const sy = W2S(0, ROOF - n*step)[1]; if (sy < 56) break; if (sy > ch - 20) continue;
+      ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(cw, sy); ctx.stroke();
+      const m = n*step/10; ctx.fillText(m >= 1000 ? (m/1000) + " km" : m + " m", 10, sy - 4);
+    }
+    ctx.restore();
+  }
   ctx.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.ox,dpr*view.oy);
   if (roofLayer) ctx.drawImage(roofLayer, RL.x, RL.y, RL.w, RL.h);
   ctx.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.ox,dpr*view.oy);
@@ -1973,7 +2344,7 @@ function frame(now){
       for (const q of threadPts(k, wind, 12)){ if (q[1] > ROOF-150) continue; const d = Math.hypot(q[0]-me.x, q[1]-me.y); if (d < bd){ bd = d; bp = q; } }
       if (bp && bd < 190){
         const a = 1 - bd/190; ctx.save(); ctx.setLineDash([5,5]); ctx.lineWidth = 2.2; ctx.strokeStyle = `rgba(245,158,11,${.3 + .7*a})`;
-        ctx.beginPath(); ctx.arc(bp[0], bp[1], (11 + Math.sin(now/160)*2.5)*mag(), 0, Math.PI*2); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.arc(bp[0], bp[1], (11 + Math.sin(now/160)*2.5)*magUI(), 0, Math.PI*2); ctx.stroke(); ctx.restore();
       }
     }
   }
@@ -1985,7 +2356,7 @@ function frame(now){
     const [x,y] = c.p, mine = c.a === me || c.b === me;
     let rc = "#F59E0B";
     if (mine){ const myP = c.a === me ? c.pa : c.pb, thP = c.a === me ? c.pb : c.pa; rc = myP >= thP ? "#22C55E" : "#EF4444"; }
-    const mg = mag(), pulse = 16 + Math.sin(now/90)*3;
+    const mg = magUI(), pulse = 16 + Math.sin(now/90)*3;
     ctx.save(); ctx.translate(x, y); ctx.scale(mg, mg);
     ctx.lineWidth = 3; ctx.strokeStyle = rc; ctx.beginPath(); ctx.arc(0, 0, pulse, 0, Math.PI*2); ctx.stroke();
     ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(0, 0, pulse + 4, 0, Math.PI*2); ctx.stroke();
@@ -2002,7 +2373,7 @@ function frame(now){
   for (let i = sparks.length - 1; i >= 0; i--){
     const s = sparks[i]; s.life -= dt; if (s.life <= 0){ sparks.splice(i,1); continue; }
     s.x += s.vx*dt; s.y += s.vy*dt; s.vy += 300*dt;
-    ctx.strokeStyle = `rgba(255,214,90,${s.life*2})`; ctx.lineWidth = 2.2;
+    ctx.strokeStyle = `rgba(${s.c || "255,214,90"},${s.life*2})`; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx*.03, s.y - s.vy*.03); ctx.stroke();
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);
