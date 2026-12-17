@@ -1,0 +1,20 @@
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#FFF8E8;color:#2B1A12;font:16px/1.6 Inter,"Segoe UI",system-ui,sans-serif}
+a{color:#9A4A2E}header.top{background:#2B1A12;position:sticky;top:0;z-index:5}
+.bar{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 16px}
+.logo{font:800 22px "Baloo 2","Trebuchet MS",system-ui,sans-serif;color:#F59E0B;text-decoration:none;margin-right:10px}
+nav.m a{white-space:nowrap;color:#FFF8E8;text-decoration:none;font-weight:600;font-size:14px;padding:6px 10px;border-radius:8px}nav.m a:hover,nav.m a[aria-current]{background:rgba(255,248,232,.16)}
+.play{margin-left:auto;white-space:nowrap;background:#F59E0B;color:#2B1A12;font-weight:800;text-decoration:none;padding:8px 16px;border-radius:10px}
+.hero{background:linear-gradient(180deg,#2E8BDB,#86C5EE 70%,#F6E2B5);padding:38px 16px 34px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}.hero .wrap{padding:0}
+h1{font:800 clamp(30px,5vw,46px)/1.08 "Baloo 2","Trebuchet MS",system-ui,sans-serif;margin:0 0 8px;color:#fff;text-shadow:0 2px 12px rgba(20,60,110,.5)}
+.lead{color:#FFF8E8;font-size:18px;max-width:680px;margin:0;text-shadow:0 1px 8px rgba(20,60,110,.55)}
+main .wrap{padding-top:26px;padding-bottom:30px}h2{font:800 26px "Baloo 2","Trebuchet MS",system-ui,sans-serif;margin:30px 0 8px}h3{margin:0 0 4px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:#fff;border:2px solid #2B1A12;border-radius:14px;padding:16px;box-shadow:0 4px 0 #2B1A12}.card p{margin:4px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:#F59E0B;color:#2B1A12;border-radius:20px;padding:2px 10px;margin-bottom:6px}
+table{border-collapse:collapse;width:100%;background:#fff;border:2px solid #2B1A12;border-radius:12px;overflow:hidden}td,th{padding:10px 12px;border-bottom:1px solid #E7D9BC;text-align:left;vertical-align:top}th{background:#2B1A12;color:#FFF8E8}
+kbd{background:#FFF8E8;border:2px solid #2B1A12;border-bottom-width:4px;border-radius:6px;padding:1px 7px;font:700 13px system-ui;margin-right:3px}
+details{background:#fff;border:2px solid #2B1A12;border-radius:12px;padding:12px 16px;margin:10px 0}summary{font-weight:700;cursor:pointer;font-size:17px}
+.cta{text-align:center;margin:34px 0 6px}.cta a{display:inline-block;background:#F59E0B;color:#2B1A12;font:800 22px "Baloo 2",system-ui,sans-serif;text-decoration:none;padding:12px 30px;border-radius:14px;border:2px solid #2B1A12;box-shadow:0 4px 0 #2B1A12}
+footer{background:#2B1A12;color:#FFF8E8;text-align:center;padding:26px 16px;font-size:14px}footer a{color:#F59E0B;margin:0 8px}ul.t{padding-left:20px}ul.t li{margin:4px 0}
+nav.crumb{font-size:13px;margin:0 0 8px;color:#FFF8E8}nav.crumb a{color:#fff}
