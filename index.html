@@ -30,7 +30,7 @@
 <ul><li>Realistic pecha with line tension, wear and cutting progress</li><li>Online rooms to play with friends, plus bots for practice</li><li>Basant day, night, monsoon, winter fog and Karachi seaside skies</li><li>Many kite designs, dor colours and characters</li><li>Free, no sign-up, works on mobile and desktop</li></ul>
 <h2>FAQ</h2>
 <p>What is a pecha? Two kite strings cross and rub, and the weaker line is cut. Is Dor Jung free? Yes, completely free.</p>
-<nav aria-label="Pages"><a href="/how-to-play">How to play</a> <a href="/game-modes">Game modes</a> <a href="/kites">Kites and skies</a> <a href="/faq">FAQ</a> <a href="/about">About</a></nav>
+<nav aria-label="Pages"><a href="/how-to-play">How to play</a> <a href="/controls">Controls</a> <a href="/pecha-guide">Pecha guide</a> <a href="/game-modes">Game modes</a> <a href="/kites">Kites and skies</a> <a href="/faq">FAQ</a> <a href="/about">About</a></nav>
 <p>Made by Amaan Abbasi.</p>
 </main><!--/seo--><style>
 /* Layout: full-screen canvas sky; slim HUD row on top; touch pads in the bottom corners; menus are cards over the live sky. Game art changes with the chosen sky; UI chrome stays one warm theme. */
@@ -268,6 +268,23 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .foot{background:var(--ink);color:#FFF8E8;padding:26px 18px 34px;text-align:center}
 .foot .go{width:auto;min-width:200px;font-size:24px;padding:10px 24px;margin-bottom:14px}
 .foot p{margin:4px 0;font-size:13px;opacity:.8}
+.wnav{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;padding:9px 12px;background:rgba(43,26,18,.86);backdrop-filter:blur(6px)}.wnav a{color:#FFF8E8;font-weight:700;font-size:14px;text-decoration:none;padding:3px 6px;border-radius:6px}.wnav a:hover{background:rgba(255,248,232,.18)}
+.explore a{display:block;text-decoration:none;color:inherit;background:#FFFDF6;border:2px solid var(--ink);border-radius:14px;padding:14px 16px;box-shadow:0 4px 0 var(--ink)}.explore a:hover{transform:translateY(-2px)}.explore h3{margin:0 0 4px}.explore p{margin:0;font-size:14px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.coinbtn{cursor:pointer;border:0;color:inherit;font:inherit;background:rgba(245,158,11,.22)}.coinbtn:hover{background:rgba(245,158,11,.4)}
+.shopbtn{background:#F59E0B}
+.scoin{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#FFD66B;border-radius:12px;padding:6px 14px;font-weight:800;font-size:18px}
+.stabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.stabs .btn[aria-pressed="true"]{background:var(--saffron)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.scard{background:#FFFDF6;border:2px solid var(--ink);border-radius:14px;padding:12px;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;gap:6px;position:relative}
+.scard.eq{outline:3px solid #22C55E}.scard.pd{background:linear-gradient(160deg,#FFF3C4,#FFE08A)}
+.scard h3{margin:0;font-size:17px}.scard p{margin:0;font-size:13px;color:var(--muted)}
+.sart{height:64px;border-radius:10px;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,#BFE3EE,#F6E2B5)}
+.sart .reel{width:46px;height:46px;border-radius:50%;background:var(--c);border:5px solid #4A2A12;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+.sbar{display:grid;grid-template-columns:54px 1fr;gap:6px;align-items:center;font-size:12px}.sbar i{display:block;height:7px;border-radius:4px;background:rgba(43,26,18,.15);overflow:hidden}.sbar em{display:block;height:100%;background:var(--leaf)}
+.ptag{position:absolute;top:8px;right:8px;background:#B45309;color:#fff;font-size:11px;font-weight:800;border-radius:20px;padding:2px 8px}
+.scard .btn{width:100%;margin-top:auto;font-size:14px;padding:8px}.scard .btn[disabled]{opacity:.55;cursor:not-allowed}
+.sown{margin-top:20px;font-size:13px}.sown input{font:inherit;padding:6px 8px;border-radius:8px;border:2px solid var(--ink)}
 .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:6px 0 10px}.flinks a{color:#F59E0B;font-weight:700;font-size:14px;text-decoration:none}.flinks a:hover{text-decoration:underline}
 /* pecha card + tutorial */
 .pcard{position:absolute;left:50%;transform:translateX(-50%);top:10px;width:min(330px,70%);background:var(--hud);color:var(--hud-fg);border-radius:14px;padding:9px 12px;pointer-events:none;z-index:1;border:2px solid transparent}
@@ -287,6 +304,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
   <span class="brand">Dor Jung</span>
   <span class="stat pts" title="Cut +3 (+streak) · Loot +2 · Lost −1">Points <b id="s-pts">0</b></span>
   <span class="stat" title="Kites you cut">Cut <b id="s-cut">0</b></span>
+  <button class="stat coinbtn" id="coinBtn" type="button" title="Your coins. Open the shop">🪙 <b id="s-coins">0</b></button>
   <span class="stat opt" title="Times your kite was cut">Lost <b id="s-lost">0</b></span>
   <span class="stat opt" title="Khainch uses it, rest refills it">Grip <span class="stam-track"><span class="stam-fill" id="stam"></span></span></span>
   <span class="stat opt" title="Wind (hawa)">Hawa <b id="s-wind">→ 0</b></span>
@@ -332,12 +350,13 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
   <!-- welcome -->
   <button class="musicBtn" id="musBtn" type="button" aria-label="Music on or off" title="Basant music on/off">♪</button>
   <div class="welcome" id="welcome">
+    <nav class="wnav" aria-label="Site pages"><a href="/how-to-play">How to play</a><a href="/controls">Controls</a><a href="/pecha-guide">Pecha guide</a><a href="/game-modes">Game modes</a><a href="/kites">Kites &amp; skies</a><a href="/faq">FAQ</a><a href="/about">About</a></nav>
     <header class="hero"><div class="hero-in">
       <span class="chip">Free · Online · No download</span>
       <h1>Dor Jung</h1>
       <p class="tag">Patang uda. Pecha laga. Aasman jeet.</p>
       <p class="sub">The online rooftop kite fighting game. Hold the dor in your own hands, hook other fliers' lines in a real pecha, cut their kites loose and loot them as they fall. Play with friends or anyone online.</p>
-      <div class="cta"><button class="go" type="button" id="playNow">Tap to play</button><button class="btn" type="button" id="howBtn">How to play</button><button class="btn" type="button" id="modesBtn">Game modes</button></div>
+      <div class="cta"><button class="go" type="button" id="playNow">Tap to play</button><a class="btn" id="howBtn" href="/how-to-play">How to play</a><a class="btn" id="modesBtn" href="/game-modes">Game modes</a></div>
       <div class="facts"><span>Up to 10 fliers per sky</span><span>5 skies</span><span>Make your own kite</span><span>Phone &amp; computer</span></div>
     </div><div class="scrollhint">Scroll to learn more ↓</div></header>
 
@@ -369,15 +388,19 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
         <li><b>Work the dor</b>Keep your dor moving across theirs. Dheel gives line, Khainch bites harder but wears you faster. Tap Fly for a jhatka.</li>
       </ol></div></section>
 
-    <section class="sec alt faq"><div class="sec-in">
-      <h2>Questions</h2>
-      <details><summary>Is Dor Jung free?</summary><p>Yes. It runs in your browser on phones and computers, with nothing to install.</p></details>
-      <details><summary>What is pecha?</summary><p>Pecha is the fight between two kite lines in Basant kite flying. Fliers cross and rub their manjha-coated lines until one snaps and that kite is bo kata, cut.</p></details>
-      <details><summary>How do I play with friends?</summary><p>Tap Create room, then send the code or the WhatsApp invite. Your friends open this page, tap Join and enter the code.</p></details>
-      <details><summary>What are the controls?</summary><p>On a computer: Up to fly, Left and Right to steer, Down for khainch, Space for dheel. On a phone use the on-screen buttons, ideally with the phone held sideways.</p></details>
-    </div></section>
+    <section class="sec alt"><div class="sec-in">
+      <h2>Learn Dor Jung</h2>
+      <p class="lead">Every topic has its own page.</p>
+      <div class="feat explore">
+        <a href="/how-to-play"><h3>How to play</h3><p>Start here: your first flight and your first pecha.</p></a>
+        <a href="/controls"><h3>Controls</h3><p>Keyboard and phone buttons: udao, khainch, dheel.</p></a>
+        <a href="/pecha-guide"><h3>Pecha guide</h3><p>How lines hook, wear and cut, and how to win.</p></a>
+        <a href="/game-modes"><h3>Game modes</h3><p>Mela, Pecha Jung, Night, Survival, Height race.</p></a>
+        <a href="/kites"><h3>Kites &amp; skies</h3><p>Kite types, dor colours and five skies.</p></a>
+        <a href="/faq"><h3>FAQ</h3><p>Quick answers to common questions.</p></a>
+      </div></div></section>
 
-    <footer class="foot"><button class="go" type="button" id="playNow2">Tap to play</button><p>Dor Jung · Basant kite fighting, online.</p><nav class="flinks" aria-label="More pages"><a href="/how-to-play">How to play</a><a href="/game-modes">Game modes</a><a href="/kites">Kites &amp; skies</a><a href="/faq">FAQ</a><a href="/about">About</a></nav><p>Built by Amaan Abbasi</p></footer>
+    <footer class="foot"><button class="go" type="button" id="playNow2">Tap to play</button><p>Dor Jung · Basant kite fighting, online.</p><nav class="flinks" aria-label="More pages"><a href="/how-to-play">How to play</a><a href="/controls">Controls</a><a href="/pecha-guide">Pecha guide</a><a href="/game-modes">Game modes</a><a href="/kites">Kites &amp; skies</a><a href="/faq">FAQ</a><a href="/about">About</a></nav><p>Built by Amaan Abbasi</p></footer>
   </div>
 
   <!-- home -->
@@ -390,7 +413,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
         <canvas id="pv-mini" width="116" height="128" aria-hidden="true"></canvas>
         <div class="grow">
           <input type="text" id="name" maxlength="14" autocomplete="off" placeholder="Your name, e.g. Amaan" aria-label="Your name">
-          <button class="btn sm" type="button" id="openMaker" style="margin-top:8px">Customise kite &amp; flier</button>
+          <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" type="button" id="openMaker">Customise kite &amp; flier</button><button class="btn sm shopbtn" type="button" id="openShop">🪙 Shop</button></div>
         </div>
       </div>
       <button class="go" type="button" id="btnJoinLink" hidden style="margin-bottom:10px">Join room</button>
@@ -450,7 +473,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
             <button type="button" role="tab" id="tabFlier" aria-selected="false">Flier</button>
           </div>
           <div id="paneKite">
-            <span class="lbl">Kite type</span><div class="row chips" id="m-ky"></div>
+            <span class="lbl">Kite type, dor and charkhi</span><div class="row"><button class="btn sm" type="button" id="makerShop">Open the Shop</button><span id="m-ky"></span></div>
             <span class="lbl">Design</span><div class="row designs" id="m-pt"></div>
             <span class="lbl">Main colour</span><div class="row swatches" id="m-c1"></div>
             <span class="lbl">Second colour</span><div class="row swatches" id="m-c2"></div>
@@ -596,17 +619,37 @@ const fmtTime = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return Math.f
 
 // ---------- designs ----------
 const KTYPES = [
-  {n:"Gudda", s:.8, turn:1.25, th:.95, note:"small and quick"},
-  {n:"Patang", s:1, turn:1, th:1, note:"the classic"},
-  {n:"Badshah", s:1.38, turn:.82, th:1.15, note:"big and powerful"},
-  {n:"Shehzada", s:1.18, turn:.95, th:1.07, note:"a bold middle"}];
+  {n:"Gudda", s:.8, turn:1.25, th:.95, note:"small and quick", price:0},
+  {n:"Patang", s:1, turn:1, th:1, note:"the classic", price:0},
+  {n:"Badshah", s:1.38, turn:.82, th:1.15, note:"big and powerful", price:0},
+  {n:"Shehzada", s:1.18, turn:.95, th:1.07, note:"a bold middle", price:0},
+  {n:"Baaz", s:1.1, turn:1.15, th:1.12, note:"sharp and agile", price:450},
+  {n:"Toofan", s:1.25, turn:1.1, th:1.2, note:"strong in a gusty wind", price:900},
+  {n:"Shaheen", s:1.3, turn:1.3, th:1.3, note:"the fastest kite in the sky", paid:"Rs 249"},
+  {n:"Sultan", s:1.5, turn:1.2, th:1.4, note:"king of the sky", paid:"Rs 349"}];
+// dor (manjha) quality: cut = how fast it saws the rival, tough = how well it resists being sawn
+const TQ = [
+  {n:"Sooti Dor", cut:1, tough:1, note:"plain cotton dor", price:0},
+  {n:"Pakka Manjha", cut:1.12, tough:1.12, note:"glass-coated, a bit sharper", price:300},
+  {n:"Kanchi Tez", cut:1.25, tough:1.2, note:"sharp and tough", price:800},
+  {n:"Diamond Manjha", cut:1.5, tough:1.5, note:"cuts far faster, hard to cut", paid:"Rs 199"},
+  {n:"Dragon Dor", cut:1.75, tough:1.6, note:"slices rivals in seconds", paid:"Rs 299"},
+  {n:"Shaitan Dor", cut:2, tough:1.8, note:"the sharpest dor made", paid:"Rs 449"}];
+// charkhi (reel): reel = khainch speed, grip = stamina, give = dheel speed
+const REELS = [
+  {n:"Lakdi Charkhi", reel:1, grip:1, give:1, note:"a plain wooden reel", price:0, c:"#7A4A24"},
+  {n:"Pakki Charkhi", reel:1.15, grip:1.25, give:1.1, note:"smoother and stronger grip", price:350, c:"#2F6F8F"},
+  {n:"Lohe ki Charkhi", reel:1.3, grip:1.5, give:1.25, note:"iron reel, tireless grip", price:900, c:"#5C6670"},
+  {n:"Bearing Pro", reel:1.5, grip:1.8, give:1.5, note:"ball-bearing reel, very fast", paid:"Rs 249", c:"#B91C1C"},
+  {n:"Golden Turbo", reel:1.8, grip:2.2, give:1.8, note:"the fastest reel there is", paid:"Rs 399", c:"#D4A017"}];
+const tqOf = k => TQ[k.d.tq] || TQ[0], rlOf = k => REELS[k.d.rl] || REELS[0];
 const THREADS = [["Black","#1A1A1A","dark"],["White","#F5F5F5","light"],["Red","#DC2626"],["Blue","#2563EB","dark"],["Green","#16A34A"],["Yellow","#EAB308","light"],["Pink","#EC4899"],["Orange","#F97316"],["Purple","#7C3AED","dark"],["Silver","#C4C8CE","light"]];
-const DEF_D = {c1:0, c2:13, tl:0, pt:0, kc:5, sk:1, hat:0, wr:1, ky:1, th:0};
-const encD = d => [d.c1, d.c2, d.tl, d.pt, d.kc, d.sk, d.hat, d.wr, d.ky, d.th];
+const DEF_D = {c1:0, c2:13, tl:0, pt:0, kc:5, sk:1, hat:0, wr:1, ky:1, th:0, tq:0, rl:0};
+const encD = d => [d.c1, d.c2, d.tl, d.pt, d.kc, d.sk, d.hat, d.wr, d.ky, d.th, d.tq|0, d.rl|0];
 function decD(a){
   if (!Array.isArray(a)) return {...DEF_D};
   const P = PAL.length - 1;
-  return {c1:int(a[0],0,0,P), c2:int(a[1],13,0,P), tl:int(a[2],0,0,P), pt:int(a[3],0,0,DESIGNS.length-1), kc:int(a[4],5,0,P), sk:int(a[5],1,0,SKINS.length-1), hat:int(a[6],0,0,HATS.length-1), wr:int(a[7],0,0,WRISTS.length-1), ky:int(a[8],1,0,KTYPES.length-1), th:int(a[9],0,0,THREADS.length-1)};
+  return {c1:int(a[0],0,0,P), c2:int(a[1],13,0,P), tl:int(a[2],0,0,P), pt:int(a[3],0,0,DESIGNS.length-1), kc:int(a[4],5,0,P), sk:int(a[5],1,0,SKINS.length-1), hat:int(a[6],0,0,HATS.length-1), wr:int(a[7],0,0,WRISTS.length-1), ky:int(a[8],1,0,KTYPES.length-1), th:int(a[9],0,0,THREADS.length-1), tq:int(a[10],0,0,TQ.length-1), rl:int(a[11],0,0,REELS.length-1)};
 }
 const col = k => PAL[k.d.c1];
 
@@ -937,7 +980,7 @@ function makeBot(i){
   const usedNames = new Set(bots.map(b => b.name));
   const name = BOT_NAMES.filter(n => !usedNames.has(n))[Math.floor(Math.random()*3)] || "Bot";
   const b = makeKite({id: myId() + ":b" + i, name, local:true, bot:true, skill:.45 + Math.random()*.4, pers:["hunter","guard","trick"][i%3], think:0, act:0, inp:{},
-    d:{c1, c2:[13,2,12,13][i%4], tl:c1, pt:Math.floor(Math.random()*DESIGNS.length), kc:Math.floor(Math.random()*12), sk:Math.floor(Math.random()*4), hat:Math.floor(Math.random()*4), wr:0, ky:Math.floor(Math.random()*4), th:Math.floor(Math.random()*THREADS.length)}});
+    d:{c1, c2:[13,2,12,13][i%4], tl:c1, pt:Math.floor(Math.random()*DESIGNS.length), kc:Math.floor(Math.random()*12), sk:Math.floor(Math.random()*4), hat:Math.floor(Math.random()*4), wr:0, ky:Math.floor(Math.random()*6), th:Math.floor(Math.random()*THREADS.length), tq:Math.floor(Math.random()*3), rl:Math.floor(Math.random()*3)}});
   b.ox = SLOTX[(i+1) % SLOTX.length]; respawn(b); b.y = 260 + Math.random()*200;
   return b;
 }
@@ -962,7 +1005,8 @@ function steer(k, inp, dt, wind){
   const mode = kh ? 2 : dh ? 3 : fl ? 1 : 0, free = dh && !fl && !kh;
   k.fb = (fl ? 1 : 0) | (kh ? 2 : 0) | (dh ? 4 : 0);
   k.md = mode; k.pull = kh;
-  k.stamina = clamp(k.stamina + (kh ? -((k.wear || 0) > 0.05 ? 0.32 : 0.04) : 0.17)*dt, 0, 1);   // grip only tires in a fight; plain reeling can go all the way home
+  const rlf = rlOf(k);
+  k.stamina = clamp(k.stamina + (kh ? -((k.wear || 0) > 0.05 ? 0.32 : 0.04)/rlf.grip : 0.17*rlf.grip)*dt, 0, 1);   // grip only tires in a fight; plain reeling can go all the way home
   k.flut += dt;
   const tn0 = k.tn == null ? 1 : k.tn;
   const kt = KTYPES[k.d.ky] || KTYPES[1], df = DFX[k.d.pt] || DFX[0], tr = (kh ? 1.7 : 2.7)*kt.turn*df[0]*(0.75 + 0.25*tn0);   // steering bites best on a taut line
@@ -1008,8 +1052,15 @@ function steer(k, inp, dt, wind){
     k.vy += (Math.sin(k.flut*1.3)*8 - k.vy)*Math.min(1, 1.8*dt);
   } else {
     if (fl){ k.vy -= 40*dt; k.vx += nx*560*thr*dt; k.vy += ny*560*thr*dt; }
-    if (kh){ const nk = fl ? 1 : 0.15; k.vx += nx*1150*nk*thr*dt; k.vy += ny*1150*nk*thr*dt; if (!fl) k.vy += 620*thr*dt; if (inp.turn){ k.vx += clamp(inp.turn, -1, 1)*820*thr*dt; k.vy += (fl ? -120 : 200)*Math.abs(inp.turn)*thr*dt; }   // S + a side key: pull the kite across and down, wherever you aim it
-    if (kh){ k.vx += Math.sin(k.flut*2.7 + k.ph)*85*dt; k.h += Math.sin(k.flut*3.9 + k.ph)*0.35*dt; } }   // khainch while steering drags the kite that way
+    if (kh){
+      const nk = fl ? 1 : 0.15; k.vx += nx*1150*nk*thr*dt; k.vy += ny*1150*nk*thr*dt;
+      const sd = clamp(inp.turn || 0, -1, 1);
+      if (!fl && sd){   // S + A or D: a real khainch drags the line sideways, so the kite sweeps across the sky that way at its height
+        k.vx += sd*1250*thr*dt; k.vy += (0 - k.vy)*Math.min(1, 3*dt) + 40*dt;
+      } else if (!fl){ k.vy += 620*thr*dt; }
+      else if (sd){ k.vx += sd*820*thr*dt; k.vy -= 120*Math.abs(sd)*thr*dt; }
+      k.vx += Math.sin(k.flut*2.7 + k.ph)*85*dt; k.h += Math.sin(k.flut*3.9 + k.ph)*0.35*dt;
+    }   // khainch while steering drags the kite that way
     if (free){ k.vy -= 52*dt; k.vx += wind*0.5*dt; }   // dheel alone: the kite holds its height and is carried straight out on the wind
     if (dh && !free){ k.vy -= 8*dt; }
   }
@@ -1031,10 +1082,10 @@ function steer(k, inp, dt, wind){
   let dx = k.x - ox, dy = k.y - oy, d = Math.hypot(dx, dy) || 1;
   const oldL = k.L;
   if (!(kh && !dh)) k.khT = 0;
-  if (dh && !kh) k.L = Math.min(MAXDOR, k.L + 180*dt);
+  if (dh && !kh) k.L = Math.min(MAXDOR, k.L + 180*rlf.give*dt);
   else if (kh && !dh){
     k.khT = (k.khT || 0) + dt;                                   // keep pulling and the reel speeds up
-    k.L = Math.max(36, k.L - Math.max((fl ? 40 : 60) + Math.min(k.L*.012, 110)*(fl ? .6 : 1), (k.L - d)*0.9)*0.8*(1 + Math.min(2.5, k.khT/3))*(1 - 0.6*Math.abs(inp.turn || 0))*dt);   // steering while pulling: the kite slides across instead of coming straight in
+    k.L = Math.max(36, k.L - Math.max((fl ? 40 : 60) + Math.min(k.L*.012, 110)*(fl ? .6 : 1), (k.L - d)*0.9)*0.8*rlf.reel*(1 + Math.min(2.5, k.khT/3))*(1 - 0.7*Math.abs(inp.turn || 0))*dt);   // steering while pulling: the kite slides across instead of coming straight in
   }   // khainch takes up the slack first
   else if (mode === 0) k.L = Math.max(Math.max(150, d), k.L - 120*dt);
   if (d > k.L && fl && !kh && !dh && k.L < MAXDOR){ k.L = Math.min(MAXDOR, d); }   // udao: the line pays out as the kite climbs, the kite keeps its speed
@@ -1170,8 +1221,8 @@ function doContacts(dt, wind){
     const rel = Math.hypot(va[0] - vb[0], va[1] - vb[1]), ang = Math.max(0.3, Math.abs(va[2]*vb[3] - va[3]*vb[2]));
     const fric = Math.max(pa + pb > 0.1 ? 0.08 : 0, clamp(rel/250, 0, 2.5)*ang);
     const ta = a.tn == null ? 1 : a.tn, tb = b.tn == null ? 1 : b.tn, press = 0.6 + 0.4*(ta + tb)/2;
-    const ew = envNow().wear, ra = ew*fric*press*0.65*bite(b)*posF(b, a)*lineGive(a)*(0.8 + 0.4*ta);
-    const rb = ew*fric*press*0.65*bite(a)*posF(a, b)*lineGive(b)*(0.8 + 0.4*tb);
+    const ew = envNow().wear, ra = ew*fric*press*0.65*bite(b)*(tqOf(b).cut/tqOf(a).tough)*posF(b, a)*lineGive(a)*(0.8 + 0.4*ta);
+    const rb = ew*fric*press*0.65*bite(a)*(tqOf(a).cut/tqOf(b).tough)*posF(a, b)*lineGive(b)*(0.8 + 0.4*tb);
     const settle = clamp((c.t - 0.5)/0.8, 0, 1);   // lines first touch, then bind: no instant wear
     c.wa += ra*settle*dt; c.wb += rb*settle*dt; c.ra = ra; c.rb = rb;
     c.winA = c.wa < c.wb - 0.02 || (Math.abs(c.wa - c.wb) <= 0.02 && rb >= ra);
@@ -1235,6 +1286,7 @@ function cutLocal(loser, winner, wind){
     showBanner("BO KATA!", `You cut ${loser.name}'s kite${winner.lastM ? " with " + winner.lastM : ""} · +${3 + bonus + skill}${bonus ? " streak!" : ""}${skill ? (winner.cutInfo.clean ? " clean cut!" : " quick cut!") : ""}`); sfx.cut(true);
     pushFeed(`${me.name} cut ${loser.name}${winner.lastM ? " with " + winner.lastM : ""}`);
   } else { pushFeed(`${winner.name} cut ${loser.name}${winner.lastM ? " with " + winner.lastM : ""}`); sfx.crowd(.4); }
+  if (winner === me && scoring()) earnCoins(15 + bonus*3 + skill*3, "cut");
   if (loser === me || winner === me) slowmo(.7);
   publish(true); updateHud();
 }
@@ -1246,6 +1298,7 @@ function tryLoot(fallers, wind){
     for (let i = 3; i < line.length; i++){
       if (Math.hypot(line[i][0] - k.x, line[i][1] - k.y) < 26){
         k.looted = true; k.fallT = 99; const lp = rr().loot || 2; if (scoring()) me.pts += lp;
+        if (scoring()) earnCoins(4*lp, "loot");
         showBanner("LAPET LIYA!", `${k.name}'s kite is yours · +${lp}`, "loot"); sfx.loot();
         pushFeed(`${me.name} looted ${k.name}'s kite`);
         publish(true); updateHud();
@@ -1512,10 +1565,10 @@ function handBox(){
   hand.mid = (hand.top + hand.bot)/2; hand.span = hand.bot - hand.top;
   slotTarget();
   if (!hand.cx) hand.cx = hand.tcx;
-  if (!hand.x){ hand.x = hand.cx + 40*u; hand.y = hand.mid; hand.lx = hand.cx - 120*u; hand.ly = ch - 150*u; }
+  if (!hand.x){ hand.x = hand.cx + 70*u; hand.y = hand.mid; hand.lx = hand.cx - 120*u; hand.ly = ch - 150*u; }
 }
 let mySlot = 800;
-function slotTarget(){ const u = hand.u; hand.tcx = clamp(view.bx + mySlot*view.s0 - 40*u, 300*u, cw - 140*u); }
+function slotTarget(){ const u = hand.u; hand.tcx = clamp(view.bx + mySlot*view.s0 - 70*u, 300*u, cw - 140*u); }
 function animateHands(dt, mode, turn){
   const u = hand.u, sp = hand.span;
   hand.cx += (hand.tcx - hand.cx)*Math.min(1, dt*2);
@@ -1527,13 +1580,13 @@ function animateHands(dt, mode, turn){
   else if (mode === 3){ ry = hand.top + sp*0.2; open = true; }
   else ry = hand.mid + Math.sin(hand.phase)*3*u;
   ry += hand.jerk*sp*0.35;
-  const rx = hand.cx + 40*u + turn*14*u, lx = hand.cx - 120*u + turn*10*u;
+  const rx = hand.cx + 70*u + turn*16*u, lx = hand.cx - 120*u + turn*10*u;
   const f = Math.min(1, dt*16);
   hand.x += (rx - hand.x)*f; hand.y += (ry - hand.y)*f; hand.lx += (lx - hand.lx)*f; hand.ly += (ly - hand.ly)*f;
   hand.open = open;
 }
 function syncOrigin(){
-  me.ox = clamp(mySlot + (hand.x - hand.cx - 40*hand.u)/view.s0*0.6, 20, W-20); me.oy = HAND_Y;
+  me.ox = clamp(mySlot + (hand.x - hand.cx - 70*hand.u)/view.s0*0.6, 20, W-20); me.oy = HAND_Y;
 }
 function drawHand(x, y, side, closed, u, d){
   const skin = SKINS[d.sk], sl = shade(skin, .1), sd = shade(skin, -.14), sleeve = PAL[d.kc];
@@ -1662,7 +1715,7 @@ function drawForeground(now, dt){
   ctx.fillStyle = pc; ctx.fillRect(0, py - 9*u, cw, 9*u); ctx.fillStyle = pt; ctx.fillRect(0, py - 11*u, cw, 3*u);
   const chx = cx - 70*u, chy = ch - 60*u;
   const hp = hand.phase, pulling = me.st === "f" && (me.fb & 2), giving = me.st === "f" && (me.fb & 4) && !(me.fb & 2);
-  const rx = cx + 12*sc + (hand.x - hand.cx - 40*u)*0.4 + 20*sc*0.9, ry = hand.y - 14*u, lhx = cx - 15*sc + (pulling ? Math.cos(hp)*2*sc : 0), lhy = feet - 48*sc + (pulling ? Math.cos(hp)*9*sc : giving ? -6*sc : 0);
+  const rx = hand.x, ry = hand.y - 14*u, lhx = cx - 15*sc + (pulling ? Math.cos(hp)*2*sc : 0), lhy = feet - 48*sc + (pulling ? Math.cos(hp)*9*sc : giving ? -6*sc : 0);
   const kx = me.st === "f" ? W2S(me.x, me.y)[0] : cx;
   drawBackFlier(cx, feet, sc, me.d, rx, ry, lhx, lhy, clamp((kx - cx)/(cw*0.28), -1, 1));
   if (me.st === "f"){
@@ -2135,9 +2188,9 @@ function bindHold(id, key){
 }
 bindHold("b-fly","fly"); bindHold("b-khainch","kh"); bindHold("b-dheel","dh"); bindHold("b-left","left"); bindHold("b-right","right");
 const KEYMAP = {ArrowUp:"fly", KeyW:"fly", ArrowDown:"kh", KeyS:"kh", Space:"dh", ShiftLeft:"dh", ShiftRight:"dh", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right"};
-const dialogOpen = () => ["makerDlg","matchDlg","shareDlg","resultsDlg","tutDlg","modesPage","modePage","howPage"].some(id => !$(id).hidden);
+const dialogOpen = () => ["makerDlg","matchDlg","shareDlg","resultsDlg","tutDlg","modesPage","modePage","howPage","shopPage"].some(id => !$(id).hidden);
 addEventListener("keydown", e => {
-  if (e.key === "Escape"){ for (const id of ["makerDlg","matchDlg","shareDlg","resultsDlg","tutDlg","modesPage","modePage","howPage"]) if (!$(id).hidden){ $(id).hidden = true; if (id === "makerDlg") refreshMini(); } return; }
+  if (e.key === "Escape"){ for (const id of ["makerDlg","matchDlg","shareDlg","resultsDlg","tutDlg","modesPage","modePage","howPage","shopPage"]) if (!$(id).hidden){ $(id).hidden = true; if (id === "makerDlg") refreshMini(); } return; }
   if (!playing || dialogOpen() || ["INPUT","SELECT"].includes(document.activeElement?.tagName)) return;
   if (e.code === "BracketLeft" || e.code === "Minus"){ setZoom(zoom/1.1); return; }
   if (e.code === "BracketRight" || e.code === "Equal"){ setZoom(zoom*1.1); return; }
@@ -2195,7 +2248,6 @@ function buildMaker(){
   const pick = (key, v) => { me.d[key] = v; refreshMaker(); };
   for (const [id, key, label] of [["m-c1","c1","Main colour"],["m-c2","c2","Second colour"],["m-tl","tl","Tail colour"],["m-kc","kc","Kurta colour"]])
     PAL.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", `${label}: ${PAL_NAMES[i]}`); b.title = PAL_NAMES[i]; b.addEventListener("click", () => pick(key, i)); $(id).appendChild(b); });
-  KTYPES.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t.n; b.title = t.note; b.addEventListener("click", () => pick("ky", i)); $("m-ky").appendChild(b); });
   THREADS.forEach((t, i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = t[1]; b.setAttribute("aria-label", "Dor colour: " + t[0]); b.title = t[0]; b.addEventListener("click", () => pick("th", i)); $("m-th").appendChild(b); });
   SKINS.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.style.background = c; b.setAttribute("aria-label", "Skin tone " + (i+1)); b.addEventListener("click", () => pick("sk", i)); $("m-sk").appendChild(b); });
   for (const [id, key, list] of [["m-hat","hat",HATS],["m-wr","wr",WRISTS]])
@@ -2240,7 +2292,7 @@ function showTut(lang){
 function enterHome(){ $("welcome").hidden = true; $("home").hidden = false; sfx.init(); }
 $("playNow").addEventListener("click", enterHome); $("playNow2").addEventListener("click", enterHome);
 // ---------- pages: game modes, each mode, and how to play ----------
-const PAGES = ["modesPage","modePage","howPage"];
+const PAGES = ["modesPage","modePage","howPage","shopPage"];
 for (const id of PAGES){ const d = document.createElement("div"); d.className = "page"; d.id = id; d.hidden = true; $("stage").appendChild(d); }
 const closePages = () => PAGES.forEach(id => $(id).hidden = true);
 function openPage(id){ closePages(); $(id).hidden = false; $(id).scrollTop = 0; }
@@ -2297,7 +2349,64 @@ for (const id of PAGES) $(id).addEventListener("click", e => {
   if (a === "close") closePages(); else if (a === "modes") openModes(); else if (a === "how") openHow();
   else if (a === "ur"){ closePages(); showTut("ur"); }
 });
-for (const [b, fn] of [["howBtn", openHow], ["btnHow", openHow], ["helpBtn", openHow], ["modesBtn", openModes], ["btnModes", openModes]]) $(b).addEventListener("click", fn);
+for (const [b, fn] of [["btnHow", openHow], ["helpBtn", openHow], ["btnModes", openModes]]) $(b).addEventListener("click", fn);
+
+// ---------- shop, coins and owner access ----------
+// Coins are earned by cutting and looting and are kept in this browser. "Paid" items are for sale later: payment is not live yet,
+// so only the owner (who enters the owner code) can use them. This is a client-side check, a real store needs a server.
+const OWNER_HASH = "3873d8af0aebd6d7ac01a21575aca95c6a0727ba29e47602ccd163e4a0d37b45";
+let coins = 0, owned = new Set(), isOwner = false, shopTab = "ky", shopMsg = "";
+try { coins = int(Number(localStorage.getItem("dj-coins")), 0, 0, 1e9); owned = new Set(JSON.parse(localStorage.getItem("dj-own") || "[]")); isOwner = localStorage.getItem("dj-owner") === OWNER_HASH; } catch(e) {}
+const SHOP = {
+  ky:{label:"Kites", list:KTYPES, field:"ky", def:1, art:"🪁", stats:[["Power","th",1.5],["Turn","turn",1.5],["Size","s",1.6]]},
+  tq:{label:"Dor", list:TQ, field:"tq", def:0, art:"🧵", stats:[["Cut","cut",2],["Tough","tough",2]]},
+  rl:{label:"Charkhi", list:REELS, field:"rl", def:0, art:"", stats:[["Reel","reel",1.8],["Grip","grip",2.2],["Dheel","give",1.8]]}};
+const saveShop = () => { try { localStorage.setItem("dj-coins", String(coins)); localStorage.setItem("dj-own", JSON.stringify([...owned])); } catch(e) {} };
+const usable = (cat, i) => { const it = SHOP[cat].list[i]; return !!it && (it.paid ? isOwner : !it.price || owned.has(cat + i)); };
+function ensureUsable(){ let ch = false; for (const cat in SHOP){ const f = SHOP[cat].field; if (!usable(cat, me.d[f])){ me.d[f] = SHOP[cat].def; ch = true; } } return ch; }
+function paintCoins(){ $("s-coins").textContent = coins; }
+function earnCoins(n, why){ if (n <= 0) return; coins += n; saveShop(); paintCoins(); pushFeed(`+${n} coins${why ? " · " + why : ""}`); }
+ensureUsable();
+function renderShop(){
+  const T = SHOP[shopTab];
+  const bars = it => T.stats.map(([n, k, mx]) => `<div class="sbar"><span>${n}</span><i><em style="width:${Math.round(Math.min(1, it[k]/mx)*100)}%"></em></i></div>`).join("");
+  const cards = T.list.map((it, i) => {
+    const eq = me.d[T.field] === i, ok = usable(shopTab, i);
+    let btn;
+    if (eq) btn = `<button class="btn" disabled>Equipped ✓</button>`;
+    else if (ok) btn = `<button class="btn go" data-act="equip" data-cat="${shopTab}" data-i="${i}">Equip${it.paid ? " (owner)" : ""}</button>`;
+    else if (it.paid) btn = `<button class="btn" disabled>🔒 ${it.paid} · coming soon</button>`;
+    else btn = `<button class="btn go" data-act="buy" data-cat="${shopTab}" data-i="${i}" ${coins < it.price ? "disabled" : ""}>Buy · 🪙 ${it.price}</button>`;
+    const art = shopTab === "rl" ? `<span class="reel" style="--c:${it.c}"></span>` : T.art;
+    return `<article class="scard${eq ? " eq" : ""}${it.paid ? " pd" : ""}">${it.paid ? '<span class="ptag">PAID</span>' : ""}<div class="sart">${art}</div><h3>${it.n}</h3><p>${it.note}</p>${bars(it)}${btn}</article>`;
+  }).join("");
+  $("shopPage").innerHTML = `<div class="pg"><div class="pgtop"><button class="btn" type="button" data-act="close">← Back</button><span class="scoin">🪙 ${coins}</span></div>
+    <h1>Shop</h1><p class="lead">Earn coins by cutting (+15 and more) and looting (+8) kites. Spend them on better kites, sharper dor and faster charkhis. Paid gear is the best there is and goes on sale soon.</p>
+    <div class="stabs">${Object.keys(SHOP).map(c => `<button class="btn" type="button" data-act="tab" data-cat="${c}" aria-pressed="${c === shopTab}">${SHOP[c].label}</button>`).join("")}</div>
+    <div class="sgrid">${cards}</div>
+    <div class="sown"><b>${isOwner ? "Owner access is on." : "Owner access"}</b> ${isOwner ? `<button class="btn sm" type="button" data-act="ownoff">Turn off</button>` : `<input id="ownCode" type="password" placeholder="Owner code" autocomplete="off"> <button class="btn sm" type="button" data-act="own">Unlock</button>`} <span>${shopMsg}</span></div></div>`;
+}
+function openShop(tab){ if (tab) shopTab = tab; shopMsg = ""; renderShop(); openPage("shopPage"); }
+async function tryOwner(code){
+  let h = ""; try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code.trim())); h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch(e) {}
+  if (h === OWNER_HASH){ isOwner = true; try { localStorage.setItem("dj-owner", OWNER_HASH); } catch(e) {} shopMsg = "Unlocked. Paid items are free for you."; }
+  else shopMsg = "That code is not right.";
+  renderShop();
+}
+$("shopPage").addEventListener("click", e => {
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  const a = t.dataset.act, cat = t.dataset.cat, i = int(Number(t.dataset.i), 0, 0, 99);
+  if (a === "tab"){ shopTab = cat; shopMsg = ""; return renderShop(); }
+  if (a === "equip" && SHOP[cat] && usable(cat, i)){ me.d[SHOP[cat].field] = i; saveProfile(); if (playing) publish(true); return renderShop(); }
+  if (a === "buy" && SHOP[cat]){ const it = SHOP[cat].list[i]; if (it && !it.paid && it.price && coins >= it.price && !owned.has(cat + i)){ coins -= it.price; owned.add(cat + i); me.d[SHOP[cat].field] = i; saveShop(); paintCoins(); saveProfile(); if (playing) publish(true); shopMsg = `${it.n} bought and equipped.`; } return renderShop(); }
+  if (a === "own") return tryOwner($("ownCode").value);
+  if (a === "ownoff"){ isOwner = false; try { localStorage.removeItem("dj-owner"); } catch(e) {} ensureUsable(); saveProfile(); return renderShop(); }
+});
+$("openShop").addEventListener("click", () => openShop());
+$("coinBtn").addEventListener("click", () => openShop());
+$("makerShop").addEventListener("click", () => { closeMaker(); openShop(); });
+paintCoins();
+
 $("tutEn").addEventListener("click", () => showTut("en")); $("tutUr").addEventListener("click", () => showTut("ur"));
 $("tutDone").addEventListener("click", () => $("tutDlg").hidden = true); $("tutX").addEventListener("click", () => $("tutDlg").hidden = true);
 
