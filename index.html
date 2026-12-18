@@ -33,6 +33,7 @@
 <nav aria-label="Pages"><a href="/how-to-play">How to play</a> <a href="/controls">Controls</a> <a href="/pecha-guide">Pecha guide</a> <a href="/game-modes">Game modes</a> <a href="/kites">Kites and skies</a> <a href="/faq">FAQ</a> <a href="/about">About</a></nav>
 <p>Made by Amaan Abbasi.</p>
 </main><!--/seo--><style>
+#name.need{outline:3px solid #EF4444;animation:nshake .3s 2}@keyframes nshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* Layout: full-screen canvas sky; slim HUD row on top; touch pads in the bottom corners; menus are cards over the live sky. Game art changes with the chosen sky; UI chrome stays one warm theme. */
 :root{
   --ink:#2B1A12; --paper:#FFF8E8; --saffron:#F59E0B; --brick:#9A4A2E; --sky:#8FD0EA; --leaf:#1F7A5A; --muted:#5C4033;
@@ -431,16 +432,17 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
         <button class="btn" type="submit" id="btnPractice" style="flex:1">Practice with bots</button>
         <select id="skySel" aria-label="Sky" style="flex:1;margin:0;width:auto"></select>
       </div>
+      <div class="row" style="margin-bottom:8px"><select id="mapSel" aria-label="Map" style="flex:1;margin:0;width:auto"></select><select id="gfxSel" aria-label="Graphics" style="flex:1;margin:0;width:auto"><option value="high">Graphics: Sharp</option><option value="auto">Graphics: Auto</option><option value="low">Graphics: Fast</option></select></div>
       <div class="note" id="netNote"></div>
       <div class="rotate">Turn your phone sideways for the best view.</div>
       <details>
         <summary>How to play</summary>
         <ul class="how">
           <li><b>Udao (fly):</b> hold to fly the kite forward along its nose. A quick <b>tap is a tunka</b>, a sharp jerk that makes it dart.</li>
-          <li><b>A / D (← →):</b> fly the kite left or right, just like W flies it up. Let go and the kite settles nose-up and hovers.</li>
+          <li><b>A / D (← →):</b> fly the kite left or right, just like W flies it up. Hold <b>A/D + Khainch</b> to drag the kite sideways. <b>S alone</b> brings it straight home, swaying a little. Let go and the kite sinks to the ground, so keep flying it.</li>
           <li><b>Khainch:</b> pull the line in hard. Fast and strong, but it uses your grip.</li>
           <li><b>Dheel:</b> let line out. The charkhi spins, the kite drifts with the wind and the line keeps moving.</li>
-          <li><b>Pecha:</b> crossed lines hook together. Only a <b>moving line cuts</b>. Wear depends on <b>relative movement</b>, crossing angle and line tension, not on who is higher. Green ring: you are cutting. Red: you are being cut.</li>
+          <li><b>Pecha:</b> crossed lines hook together. Only <b>Khainch or Dheel cut</b>; Udao alone cannot, so a flier who hooks and uses neither gets cut. Wear depends on <b>relative movement</b>, crossing angle and line tension, not on who is higher. Green ring: you are cutting. Red: you are being cut.</li>
           <li><b>Lapetna:</b> catch a falling cut kite with your line to bring it home.</li>
           <li><b>Points:</b> cut +3, plus +1 for each cut in a row (up to +3); loot +2; lose your kite −1.</li>
           <li><b>Matches:</b> the room's host picks 3 or 5 minutes, or first to 5 or 10 cuts. Keys: <b>↑ ← → ↓ Space</b>.</li>
@@ -613,6 +615,7 @@ const cleanName = s => (typeof s === "string" ? s : "").replace(/[\u0000-\u001f\
 const cleanCode = s => (typeof s === "string" ? s : "").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,12);
 function rng(seed){ return () => { seed = (seed*1664525 + 1013904223) >>> 0; return seed/4294967296; }; }
 function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+const shadeHex = (hex, amt) => { const n = parseInt(hex.slice(1),16), f = c => clamp(Math.round(c + amt*255), 0, 255); return "#" + [n>>16, (n>>8)&255, n&255].map(c => f(c).toString(16).padStart(2,"0")).join(""); };
 function shade(hex, amt){ const n = parseInt(hex.slice(1),16); const f = c => clamp(Math.round(c + amt*255), 0, 255); return `rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`; }
 const newCode = () => Array.from({length:6}, () => "abcdefghjkmnpqrstuvwxyz23456789"[Math.floor(Math.random()*31)]).join("");
 const fmtTime = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
@@ -626,7 +629,13 @@ const KTYPES = [
   {n:"Baaz", s:1.1, turn:1.15, th:1.12, note:"sharp and agile", price:450},
   {n:"Toofan", s:1.25, turn:1.1, th:1.2, note:"strong in a gusty wind", price:900},
   {n:"Shaheen", s:1.3, turn:1.3, th:1.3, note:"the fastest kite in the sky", paid:"Rs 249"},
-  {n:"Sultan", s:1.5, turn:1.2, th:1.4, note:"king of the sky", paid:"Rs 349"}];
+  {n:"Sultan", s:1.5, turn:1.2, th:1.4, note:"king of the sky", paid:"Rs 349"},
+  {n:"Photo Kite 1", s:1.75, turn:.8, th:1.25, note:"a big kite with your own photo", paid:"Rs 299", img:"kites/photo1.png"},
+  {n:"Photo Kite 2", s:1.75, turn:.8, th:1.25, note:"a big kite with your own photo", paid:"Rs 299", img:"kites/photo2.png"},
+  {n:"Photo Kite 3", s:1.9, turn:.75, th:1.3, note:"the biggest photo kite", paid:"Rs 399", img:"kites/photo3.png"}];
+// photo kites load a picture from the kites/ folder; without the file they show a cartoon face
+const KIMG = {};
+function kimg(src){ let e = KIMG[src]; if (!e){ e = KIMG[src] = {ok:false, img:new Image()}; e.img.onload = () => { e.ok = true; }; e.img.onerror = () => { e.bad = true; }; e.img.src = src; } return e.ok ? e.img : null; }
 // dor (manjha) quality: cut = how fast it saws the rival, tough = how well it resists being sawn
 const TQ = [
   {n:"Sooti Dor", cut:1, tough:1, note:"plain cotton dor", price:0},
@@ -654,7 +663,11 @@ function decD(a){
 const col = k => PAL[k.d.c1];
 
 // ---------- skies & wind ----------
-let localSky = "day", skyNow = "day", flash = 0, nextBolt = 0;
+const MAPS = {
+  old:{n:"Purana Shehar", note:"old city havelis"},
+  karachi:{n:"Karachi Chhatein", note:"concrete blocks and towers", rows:["#AEB7BF","#87919A"], TT:["#CFD5DA","#939DA6","#E1E5E8","#5E6770"], towers:true},
+  gaon:{n:"Gaon ki Chhatein", note:"village terraces and trees", rows:["#CF9468","#A96C42"], TT:["#E2C198","#B4724B","#EFD3AE","#7E4B2D"], trees:true}};
+let localMap = "old", localSky = "day", skyNow = "day", flash = 0, nextBolt = 0;
 function windAt(t, sky){
   const base = (Math.sin(t/9000)*0.6 + Math.sin(t/3700)*0.4) * 38;
   if (sky === "sea") return 20 + Math.sin(t/7000)*7;                                   // steady sea breeze
@@ -666,10 +679,10 @@ function windAt(t, sky){
 
 // ---------- view ----------
 const DVW = 1400, DVH = 880;   // the part of the sky every screen shows at least
-let RV = 0, dpr = 1, cw = 0, ch = 0, zoom = 1, camS = 0, camCx = W/2, view = {s:1, ox:0, oy:0, s0:1, bx:0}, roofLayer = null, roofSky = "", frontRoofs = [];
+let qual = 1, slowAcc = 0, qualAt = 0, slowSince = 0, gfx = "auto", RV = 0, dpr = 1, cw = 0, ch = 0, zoom = 1, camS = 0, camCx = W/2, view = {s:1, ox:0, oy:0, s0:1, bx:0}, roofLayer = null, roofSky = "", frontRoofs = [];
 function setZoom(z){ zoom = clamp(z, .4, 1.3); }
 function resize(){
-  const r = $("stage").getBoundingClientRect(), ndpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = $("stage").getBoundingClientRect(), ndpr = Math.round(Math.min(window.devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2)*qual*100)/100;   // adaptive: a slow device drops resolution instead of lagging
   const nw = Math.max(1, r.width), nh = Math.max(1, r.height);
   if (cv.width && Math.abs(nw - cw) < 1 && Math.abs(nh - ch) < 1 && ndpr === dpr) return;   // same size: do not clear the canvas (that is what flashed)
   dpr = ndpr; cw = nw; ch = nh;
@@ -677,7 +690,8 @@ function resize(){
   if (cv.width !== bw) cv.width = bw; if (cv.height !== bh) cv.height = bh;
   RV = Math.round(ch*0.13);   // the lower part of the screen shows more rooftop
   const s = Math.min(cw/DVW, (ch - RV)/DVH);
-  view.s0 = s; view.bx = cw/2 - (W/2)*s; view.s = camS = s*zoom; view.ox = view.bx; view.oy = ch - RV - H*s; camCx = W/2;
+  const oldS0 = view.s0; camS = (camS && oldS0 && playing) ? camS*s/oldS0 : s*zoom;   // a resize (phone address bar sliding) rescales the camera smoothly instead of snapping it back
+  view.s0 = s; view.bx = cw/2 - (W/2)*s; view.s = camS; view.ox = (playing && camCx) ? cw/2 - camCx*camS : view.bx; view.oy = playing ? ch - RV - H*camS : ch - RV - H*s; if (!playing) camCx = W/2;
   buildRoofs(skyNow); handBox();
 }
 function updateCamera(dt){
@@ -690,11 +704,14 @@ function updateCamera(dt){
   for (const r of remotes.values()) if (r.st === "f") take(r);
   const fit = Math.min(view.s0, cw/(x1 - x0), (ch - RV)/(H - top));
   let tS = clamp(fit, view.s0*0.03, view.s0) * zoom;
-  let vw = cw/tS, tC = (x0 >= W/2 - vw/2 && x1 <= W/2 + vw/2) ? W/2 : (x0 + x1)/2;
+  let vw = cw/tS, tC = (x1 - x0) > vw ? (x0 + x1)/2 : clamp(W/2, x1 - vw/2, x0 + vw/2);   // one continuous rule: stay centred, slide only as far as needed to keep everyone in view
   if (!camS) camS = tS;
-  if (Math.abs(tS/camS - 1) < 0.07) tS = camS;   // small changes are ignored, so the view does not pump in and out
-  const rate = tS < camS ? 2 : 0.7;
-  camS += (tS - camS)*Math.min(1, dt*rate); camCx += (tC - camCx)*Math.min(1, dt*2.5);
+  // the camera holds still while the kite flutters: it only zooms out when the kite nears the edge, and zooms back in slowly when there is a lot of spare room
+  const out = tS < camS*0.94, inn = tS > camS*1.22;
+  if (out) camS += (tS*0.97 - camS)*Math.min(1, dt*1.6);
+  else if (inn) camS += (tS/1.1 - camS)*Math.min(1, dt*0.35);
+  const vw2 = cw/camS;
+  if (Math.abs(tC - camCx) > vw2*0.06 || tC === W/2) camCx += (tC - camCx)*Math.min(1, dt*0.9);
   view.s = camS; view.ox = cw/2 - camCx*camS; view.oy = ch - RV - H*camS;
 }
 const mag = () => clamp(.5/view.s, 1, 1.7);          // kites really shrink with distance
@@ -709,11 +726,12 @@ const ROOF_STYLE = {
   sea:{far:"rgba(0,0,0,0)", rows:["#D9A066","#A8663E"], win:"rgba(255,240,200,.5)", winP:.4}};
 const RL = {x:-1700, y:ROOF-420, w:5000, h:H + 400 - (ROOF-420)};
 function buildRoofs(sky){
-  roofSky = sky;
-  const sc = clamp(view.s0*dpr, .5, 1.4);
+  roofSky = sky + "|" + localMap;
+  const sc = Math.min(clamp(view.s0*dpr, .5, 1.4), Math.sqrt(1e7/(RL.w*RL.h)));   // keep the roof bitmap small enough for phones
   roofLayer = document.createElement("canvas");
   roofLayer.width = Math.round(RL.w*sc); roofLayer.height = Math.round(RL.h*sc);
-  const g = roofLayer.getContext("2d"), st = ROOF_STYLE[sky] || ROOF_STYLE.day;
+  const g = roofLayer.getContext("2d"), st = {...(ROOF_STYLE[sky] || ROOF_STYLE.day)}, mp = MAPS[localMap] || MAPS.old, dk = sky === "night" ? -.5 : sky === "monsoon" ? -.22 : sky === "fog" ? .08 : 0;
+  if (mp.rows) st.rows = mp.rows.map(c => shadeHex(c, dk));
   g.setTransform(sc,0,0,sc,-RL.x*sc,-RL.y*sc);
   const left = RL.x, right = RL.x + RL.w, bottom = RL.y + RL.h;
   if (sky === "sea"){
@@ -739,6 +757,14 @@ function buildRoofs(sky){
     }
     g.beginPath(); g.ellipse(800, ROOF-90, 120, 95, 0, Math.PI, 0); g.fill();
     g.beginPath(); g.moveTo(800, ROOF-205); g.lineTo(793,ROOF-185); g.lineTo(807,ROOF-185); g.fill();
+    if (mp.towers){   // Karachi: concrete towers behind the rooftops
+      const tr = rng(77); g.fillStyle = st.far;
+      for (let x = left + 60; x < right; x += 150 + tr()*120){ const tw = 70 + tr()*60, th = 220 + tr()*260; g.fillRect(x, ROOF-40-th, tw, th + 40); g.fillStyle = "rgba(255,255,255,.18)"; for (let wy = ROOF-th; wy < ROOF-60; wy += 26) for (let wx = x+8; wx < x+tw-10; wx += 18) g.fillRect(wx, wy, 8, 12); g.fillStyle = st.far; }
+    }
+    if (mp.trees){   // village: neem and peepal trees and a haystack
+      const tr = rng(55);
+      for (let x = left + 40; x < right; x += 140 + tr()*160){ const h = 90 + tr()*80; g.fillStyle = "#5B4630"; g.fillRect(x-5, ROOF-40-h*.6, 10, h*.6+40); g.fillStyle = sky === "night" ? "#1F3A2A" : "#3F7D45"; g.beginPath(); g.arc(x, ROOF-40-h*.7, 34+tr()*16, 0, Math.PI*2); g.arc(x+22, ROOF-40-h*.55, 26, 0, Math.PI*2); g.arc(x-22, ROOF-40-h*.55, 26, 0, Math.PI*2); g.fill(); }
+    }
   }
   const rows = sky === "sea" ? [{c:st.rows[1], top:ROOF-10, v:40, seed:19}] : [{c:st.rows[0], top:ROOF-70, v:60, seed:7}, {c:st.rows[1], top:ROOF-10, v:40, seed:19}];
   frontRoofs = [];
@@ -763,6 +789,7 @@ function buildRoofs(sky){
   });
   { // every house has its own flat terrace (chatt) with a parapet; people stand and fly from it
     const TT = {day:["#CDBBA0","#B5694A","#DDB894","#8E4A30"], night:["#4B4056","#3B2E48","#5A4A68","#2A2034"], monsoon:["#8E8478","#7E4B3A","#A8938A","#5E3324"], fog:["#BDB2A4","#A88E80","#C9BCB0","#8C7264"], sea:["#E3C08E","#C08A60","#EBCDA0","#9C6A48"]}[sky] || ["#CDBBA0","#B5694A","#DDB894","#8E4A30"];
+    if (mp.TT) for (let i = 0; i < 4; i++) TT[i] = shadeHex(mp.TT[i], dk);
     const r = rng(41), span = right - left, sl = SLOTX;
     const nearSlot = (x, m) => sl.some(sx => Math.abs(sx - x) < m);
     // things standing behind the parapet
@@ -804,7 +831,8 @@ function buildRoofs(sky){
       g.fillStyle = shade(top, -.2); g.beginPath(); g.moveTo(x0 + bw, y0); g.lineTo(x0 + bw + sd, y0 - back); g.lineTo(x0 + bw + sd, bottom); g.lineTo(x0 + bw, bottom); g.closePath(); g.fill();
       g.fillStyle = shade(top, -.08); g.fillRect(x0, y0, bw, bottom - y0);
       g.fillStyle = shade(top, .14); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + bw, y0); g.lineTo(x0 + bw + sd, y0 - back); g.lineTo(x0 + sd, y0 - back); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(43,26,18,.25)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + bw, y0); g.lineTo(x0 + bw + sd, y0 - back); g.stroke();
+      g.strokeStyle = "rgba(43,26,18,.6)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + bw, y0); g.lineTo(x0 + bw + sd, y0 - back); g.lineTo(x0 + sd, y0 - back); g.closePath(); g.stroke();
+      g.fillStyle = "rgba(43,26,18,.18)"; g.fillRect(x0, y0 + 2, bw, 7);
       g.fillStyle = "rgba(43,26,18,.14)"; g.fillRect(x0 + bw*.2, y0 + 34, 9, 9); g.fillRect(x0 + bw*.6, y0 + 64, 9, 9);
     }
     // the floor of the terrace
@@ -986,7 +1014,7 @@ function makeBot(i){
 }
 function respawn(k){
   k.st = "f"; k.x = clamp(k.ox + (Math.random() - .5)*200, 80, W-80); k.y = ROOF-320; k.vx = 0; k.vy = -40;
-  k.stamina = 1; k.grace = 3.5; k.h = 0; k.looted = false; k.tsBoost = 0; k.cutBy = "";
+  k.stamina = 1; k.grace = 3.5; k.touched = false; k.idleT = 0; k.h = 0; k.looted = false; k.tsBoost = 0; k.cutBy = "";
   k.L = Math.hypot(k.x - k.ox, k.y - k.oy) + 20;
 }
 
@@ -1003,6 +1031,7 @@ function steer(k, inp, dt, wind){
   if (k.landLock){ if (kh) kh = false; else k.landLock = false; }   // after landing, release the key before pulling again
   if (kh && k.stamina <= 0.02){ kh = false; fl = true; }   // out of grip: the pull goes soft
   const mode = kh ? 2 : dh ? 3 : fl ? 1 : 0, free = dh && !fl && !kh;
+  if (mode) { k.touched = true; k.idleT = 0; } else k.idleT = (k.idleT || 0) + dt;   // let go of everything and the kite eventually drops
   k.fb = (fl ? 1 : 0) | (kh ? 2 : 0) | (dh ? 4 : 0);
   k.md = mode; k.pull = kh;
   const rlf = rlOf(k);
@@ -1049,7 +1078,8 @@ function steer(k, inp, dt, wind){
   if (mode === 0){
     k.vy -= 55*dt;
     k.vx += (wind*0.25 - k.vx)*Math.min(1, 1.8*dt);
-    k.vy += (Math.sin(k.flut*1.3)*8 - k.vy)*Math.min(1, 1.8*dt);
+    { const sinkV = k.touched ? clamp((k.idleT - 1.2)*28, 0, 95) : 0;   // no hands on the dor: the kite loses its lift and sinks
+      k.vy += (Math.sin(k.flut*1.3)*8 + sinkV - k.vy)*Math.min(1, 1.8*dt); }
   } else {
     if (fl){ k.vy -= 40*dt; k.vx += nx*560*thr*dt; k.vy += ny*560*thr*dt; }
     if (kh){
@@ -1057,7 +1087,10 @@ function steer(k, inp, dt, wind){
       const sd = clamp(inp.turn || 0, -1, 1);
       if (!fl && sd){   // S + A or D: a real khainch drags the line sideways, so the kite sweeps across the sky that way at its height
         k.vx += sd*1250*thr*dt; k.vy += (0 - k.vy)*Math.min(1, 3*dt) + 40*dt;
-      } else if (!fl){ k.vy += 620*thr*dt; }
+      } else if (!fl){   // pulling straight in: the kite swoops, lifts and swings from side to side on its way home
+        const w1 = Math.sin(k.flut*1.9 + k.ph);
+        k.vy += (200 + 430*w1)*thr*dt; k.vx += Math.sin(k.flut*1.3 + k.ph*2)*220*thr*dt;
+      }
       else if (sd){ k.vx += sd*820*thr*dt; k.vy -= 120*Math.abs(sd)*thr*dt; }
       k.vx += Math.sin(k.flut*2.7 + k.ph)*85*dt; k.h += Math.sin(k.flut*3.9 + k.ph)*0.35*dt;
     }   // khainch while steering drags the kite that way
@@ -1094,6 +1127,9 @@ function steer(k, inp, dt, wind){
     k.x = ox + ux*k.L; k.y = oy + uy*k.L;
     const rv = k.vx*ux + k.vy*uy;
     if (rv > 0){ if ((fl || kh) && !(kh && dh)) k.L = Math.min(MAXDOR, k.L + rv*dt); k.vx -= ux*rv; k.vy -= uy*rv; }
+  }
+  if (mode === 0 && k.touched && k.idleT > 2.5 && k.y > ROOF - 140 && k.local){   // it has sunk down to the rooftops: it falls and a fresh kite is launched
+    respawn(k); if (k === me) pushFeed("You let go and the kite fell. Fresh kite launched."); return;
   }
   k.x = clamp(k.x, XMIN, XMAX);
   if (k.y < YMIN){ k.y = YMIN; k.vy = Math.max(0, k.vy); }
@@ -1159,7 +1195,8 @@ function crossing(pa, pb){
 // ---------- pecha ----------
 function power(k, o){ return clamp(num(k.ts,0), 0, 600)/300; }   // how hard this line is being worked (heat, sparks, idle check)
 // bite of a line: khainch bites hardest, dheel least; a jhatka adds more
-const bite = k => { const fb = k.fb || 0; return ((fb & 2) && (fb & 4) ? 1.3 : (fb & 2) ? 1.45 : (fb & 4) ? 1.2 : (fb & 1) ? 1 : 0.5)*(1 + clamp(num(k.ts,0) - 250, 0, 450)/700)*(1 + Math.min(0.8, Math.abs(num(k.payout,0))/350)); };
+const bite = k => { const fb = k.fb || 0; return ((fb & 2) && (fb & 4) ? 1.3 : (fb & 2) ? 1.45 : (fb & 4) ? 1.2 : 0)*   // only khainch and dheel can cut: a line that just flies (udao) or hangs still cannot saw
+  (1 + clamp(num(k.ts,0) - 250, 0, 450)/700)*(1 + Math.min(0.8, Math.abs(num(k.payout,0))/350)); };
 // a small nudge for the classic positions; it is never the deciding factor
 const posF = (k, o) => { const fb = k.fb || 0, up = k.y < o.y - 20; return (fb & 4) && !(fb & 2) ? (up ? 1.12 : 0.9) : (fb & 2) && !(fb & 4) ? (up ? 0.9 : 1.12) : 1; };
 // velocity of a dor at the crossing: the kite carries the line, and line paying out slides along it
@@ -1212,7 +1249,7 @@ function doContacts(dt, wind){
     seen.add(key);
     if (!c){
       c = {a, b, p, wa:0, wb:0, t:0, idle:0, last:0, gap:0}; contacts.set(key, c);
-      if (a === me || b === me){ sfx.hook(); if (performance.now() - lastHookMsg > 4000){ lastHookMsg = performance.now(); pushFeed("Pecha! Work your dor"); } }
+      if (a === me || b === me){ sfx.hook(); if (performance.now() - lastHookMsg > 4000){ lastHookMsg = performance.now(); pushFeed("Pecha! Use Khainch or Dheel to cut. Udao alone cannot"); } }
     }
     c.a = a; c.b = b; c.p = p; c.last = 0; c.t += dt;
     const pa = power(a, b), pb = power(b, a);
@@ -1239,7 +1276,7 @@ function doContacts(dt, wind){
       k.vx += dx/d*pull*dt - k.vx*0.7*dt; k.vy += dy/d*pull*dt - k.vy*0.7*dt;
       k.unst = Math.min(0.5, (k.unst || 0) + 0.5*dt*Math.min(1, heat));
     }
-    if (pa < 0.08 && pb < 0.08){ c.idle += dt; if (c.idle > 2){ contacts.delete(key); a.grace = b.grace = 0.8; continue; } } // resting lines slide off
+    if ((pa < 0.08 && pb < 0.08) || bite(a) + bite(b) < 0.01){ c.idle += dt; if (c.idle > 2){ contacts.delete(key); a.grace = b.grace = 0.8; continue; } } // resting lines slide off
     else c.idle = 0;
     if (a === me || b === me){
       const mineA = a === me, o = mineA ? b : a;
@@ -1394,6 +1431,15 @@ function drawKite(k, alpha=1, label=true, at){
   else if (pat === 12){ ctx.beginPath(); ctx.arc(0, -4, 9, 0, Math.PI*2); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = c2; for (let i = 0; i < 12; i++){ const a = i*Math.PI/6; ctx.beginPath(); ctx.moveTo(Math.cos(a)*13, -4 + Math.sin(a)*13); ctx.lineTo(Math.cos(a)*34, -4 + Math.sin(a)*34); ctx.stroke(); } }
   else if (pat === 13){ ctx.fillStyle = "#16A34A"; ctx.fillRect(-R-5, T-5, 2*R+10, 26); ctx.fillStyle = "#FFFFFF"; ctx.fillRect(-R-5, T+21, 2*R+10, 26); ctx.fillStyle = "#F77F00"; ctx.fillRect(-R-5, T+47, 2*R+10, 40); ctx.fillStyle = "#1D4ED8"; ctx.beginPath(); ctx.arc(0, T+34, 6, 0, Math.PI*2); ctx.fill(); }
   else { ctx.beginPath(); ctx.ellipse(0, -2, 20, 10, 0, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(0, -2, 6, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(2, -4, 1.8, 0, Math.PI*2); ctx.fill(); }
+  { const kt = KTYPES[k.d.ky]; if (kt && kt.img){
+      const im = kimg(kt.img), W0 = 2*R, H0 = B - T;
+      if (im){ const sc = Math.max(W0/im.width, H0/im.height); ctx.globalAlpha = alpha; ctx.drawImage(im, -im.width*sc/2, T + (H0 - im.height*sc)/2, im.width*sc, im.height*sc); }
+      else {   // no picture yet: a cartoon face
+        ctx.globalAlpha = alpha; ctx.fillStyle = "#F6C99A"; ctx.beginPath(); ctx.arc(0, -4, 22, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#2B1A12"; ctx.beginPath(); ctx.arc(-8, -9, 3, 0, Math.PI*2); ctx.arc(8, -9, 3, 0, Math.PI*2); ctx.fill();
+        ctx.fillRect(-12, 2, 24, 5); ctx.beginPath(); ctx.arc(0, 8, 8, 0.2, Math.PI - 0.2); ctx.lineWidth = 2.4; ctx.strokeStyle = "#2B1A12"; ctx.stroke();
+      }
+  } }
   const g = ctx.createLinearGradient(-R, T, R, B);
   g.addColorStop(0, "rgba(255,255,255,.28)"); g.addColorStop(.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(43,26,18,.22)");
   ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.fillRect(-R-5, T-5, 2*R+10, B-T+10);
@@ -1668,19 +1714,22 @@ function drawBackFlier(x, feetY, s, d, rx, ry, lx, ly, look){
     ctx.strokeStyle = shade(kurta, -.45); ctx.lineWidth = 9*s; ctx.beginPath(); ctx.moveTo(hx - ux*3.5*s, hy - uy*3.5*s); ctx.lineTo(hx - ux*1.2*s, hy - uy*1.2*s); ctx.stroke();
     ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(hx + ux*3*s, hy + uy*3*s, 4.6*s, 5.2*s, Math.atan2(uy, ux) - Math.PI/2, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = skD; ctx.lineWidth = .7*s; ctx.beginPath(); for (let i = -1; i <= 1; i++){ const px = -uy*i*1.9*s, py = ux*i*1.9*s; ctx.moveTo(hx + ux*5*s + px, hy + uy*5*s + py); ctx.lineTo(hx + ux*7.4*s + px, hy + uy*7.4*s + py); } ctx.stroke(); }
-  // neck and head: turned and tipped back to watch the kite
-  ctx.fillStyle = skD; ctx.fillRect(x - 3.4*s, Y(72), 6.8*s, 7*s);
-  ctx.save(); ctx.translate(x, Y(72)); ctx.rotate(look*0.22);
-  const hy0 = -6*s, sg = Math.sign(look) || 1, turned = Math.abs(look);
-  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(0, hy0, 7.8*s, 8.6*s, 0, 0, Math.PI*2); ctx.fill();
-  if (turned > 0.25){   // the cheek, nose and eye show on the side he is looking towards
-    ctx.fillStyle = shade(skin, .08); ctx.beginPath(); ctx.ellipse(sg*5.4*s, hy0 + 1.2*s, 3.6*s*turned + 1.2*s, 6.4*s, 0, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(sg*8.2*s, hy0 + .4*s); ctx.lineTo(sg*(9.6 + 2.2*turned)*s, hy0 + 2.4*s); ctx.lineTo(sg*8*s, hy0 + 3.4*s); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#1E1612"; ctx.beginPath(); ctx.arc(sg*6.4*s, hy0 - 1*s, 0.9*s, 0, Math.PI*2); ctx.fill();
+  // neck and head, seen from behind: hair covers the back of the head, ears at the sides, the head turns to follow the kite
+  const hairC = "#1B1410", hairH = "#3A2B20";
+  ctx.fillStyle = skD; ctx.beginPath(); ctx.moveTo(x - 4.4*s, Y(71)); ctx.lineTo(x + 4.4*s, Y(71)); ctx.lineTo(x + 5.6*s, Y(65.6)); ctx.lineTo(x - 5.6*s, Y(65.6)); ctx.closePath(); ctx.fill();   // neck
+  ctx.fillStyle = kD; ctx.beginPath(); ctx.ellipse(x, Y(67.6), 6.8*s, 2*s, 0, 0, Math.PI*2); ctx.fill();   // collar
+  ctx.save(); ctx.translate(x, Y(72)); ctx.rotate(look*0.2);
+  const hy0 = -7.2*s, sg = Math.sign(look) || 1, turned = Math.abs(look);
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(0, hy0 + 2.2*s, 7.2*s, 7.6*s, 0, 0, Math.PI*2); ctx.fill();   // back of the head and nape
+  if (turned > 0.3){   // looking up and to the side: a sliver of cheek and nose shows past the hair
+    ctx.fillStyle = shade(skin, .06); ctx.beginPath(); ctx.ellipse(sg*7.4*s, hy0 + 2.4*s, 1.6*s + 1.8*s*turned, 4.4*s, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(sg*8.6*s, hy0 + 1.6*s); ctx.lineTo(sg*(10 + 1.8*turned)*s, hy0 + 3.4*s); ctx.lineTo(sg*8.4*s, hy0 + 4.2*s); ctx.closePath(); ctx.fill();
   }
-  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(-sg*7.8*s, hy0, 1.7*s, 2.6*s, 0, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = "#1E1612"; ctx.beginPath(); ctx.ellipse(-sg*1.5*s, hy0 - 1.6*s, 7.8*s, 7.2*s, 0, Math.PI*0.9, Math.PI*2.1); ctx.fill();
-  if (d.hat){ ctx.fillStyle = PAL[d.c1] || "#F1EBDC"; ctx.beginPath(); ctx.ellipse(-sg*1*s, hy0 - 5*s, 8.4*s, 5*s, 0, Math.PI, Math.PI*2); ctx.fill(); ctx.fillRect(-sg*1*s - 8.4*s, hy0 - 5.4*s, 16.8*s, 2.2*s); }
+  { const cc = PAL[d.c1] || "#F1EBDC", cg = ctx.createLinearGradient(-9*s, 0, 9*s, 0); cg.addColorStop(0, shade(cc, -.22)); cg.addColorStop(.4, shade(cc, .1)); cg.addColorStop(1, shade(cc, -.2));
+    ctx.fillStyle = cg; ctx.strokeStyle = "rgba(43,26,18,.55)"; ctx.lineWidth = .7*s;   // topi: a round cap that covers the whole top and sides of the head
+    ctx.beginPath(); ctx.moveTo(-8.4*s, hy0 + 1.4*s); ctx.bezierCurveTo(-9.4*s, hy0 - 10*s, 9.4*s, hy0 - 10*s, 8.4*s, hy0 + 1.4*s); ctx.quadraticCurveTo(0, hy0 + 3.4*s, -8.4*s, hy0 + 1.4*s); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = shade(cc, -.14); ctx.fillRect(-8.5*s, hy0 - .2*s, 17*s, 1.2*s);   // cap band
+    ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.lineWidth = .6*s; ctx.beginPath(); for (let i = -2; i <= 2; i++){ ctx.moveTo(i*2.6*s, hy0 - .6*s); ctx.quadraticCurveTo(i*2.9*s, hy0 - 5*s, i*1.4*s, hy0 - 8*s); } ctx.stroke(); }
   ctx.restore();
   ctx.restore();
 }
@@ -1890,6 +1939,8 @@ const NET_KIND = (() => {
   if (IN_CLAUDE) return "claude";
   return "none";
 })();
+const STALE_MS = 15000;
+const isStale = rec => rec && typeof rec.ts === "number" && netNow() - rec.ts > STALE_MS;   // a player who closed the tab or lost signal stops sending: after 15 s they are gone
 function onNetChange(id, rec){
   if (rec && typeof rec === "object" && rec.v === 5) records.set(id, rec); else records.delete(id);
   syncRemotes();
@@ -1957,7 +2008,8 @@ async function firebasePublicRoom(pre = "public"){
   const f = await firebaseLib(), m = f.m;
   for (let i = 1; i <= 8; i++){
     const s = await m.get(m.ref(f.db, `rooms/${pre}-${i}/p`));
-    if (s.size < 10) return pre + "-" + i;
+    let live = 0; s.forEach(c => { const v = c.val(); if (!v || typeof v.ts !== "number" || f.now() - v.ts < STALE_MS) live++; });
+    if (live < 10) return pre + "-" + i;
   }
   return pre + "-" + (1 + Math.floor(Math.random()*8));
 }
@@ -1981,6 +2033,7 @@ async function connectFirebase(room){
       const clean = JSON.parse(JSON.stringify(rec, (k, v) => (typeof v === "number" && !isFinite(v)) ? 0 : v));
       m.set(mine, clean).then(() => { if (netBad){ netBad = ""; setStatus(); } }, e => syncError(e));
     },
+    purge(id){ if (id && id !== f.uid) m.remove(m.child(base, id)).catch(() => {}); },
     leave(){ offs.forEach(o => o()); m.remove(mine).catch(() => {}); m.onDisconnect(mine).cancel().catch(() => {}); }};
 }
 let lastSyncErr = 0, netBad = "";
@@ -1996,18 +2049,20 @@ function kiteRec(k){
   return [Math.round(k.x), Math.round(k.y), Math.round(k.h*100), k.fb, Math.round(k.L), Math.round(k.ts), k.st === "f" ? 1 : 0, k.cn, k.cutBy || "", k.sc, k.ls, k.pts, Math.round(k.ox)];
 }
 const knownHumans = new Map();
+let muteJoinUntil = 0;
 function syncRemotes(){
   const keep = new Set(), hid = hostId();
   for (const [id, rec] of records){
+    if (isStale(rec)) continue;
     if (Array.isArray(rec.k)){
       upsertRemote(id, rec.n, rec.d, rec.k, false); keep.add(id);
-      if (!knownHumans.has(id)){ knownHumans.set(id, cleanName(rec.n)); if (playing) pushFeed(`${cleanName(rec.n)} joined the sky`); }
+      if (!knownHumans.has(id)){ knownHumans.set(id, cleanName(rec.n)); if (playing && performance.now() > muteJoinUntil) pushFeed(`✅ ${cleanName(rec.n)} connected`); }
     }
     if (id === hid && Array.isArray(rec.b)) rec.b.slice(0, 3).forEach((b, i) => {
       if (b && Array.isArray(b.k)){ const key = id + ":b" + i; upsertRemote(key, b.n, b.d, b.k, true); keep.add(key); }
     });
   }
-  for (const [id, nm] of [...knownHumans]) if (!keep.has(id)){ knownHumans.delete(id); if (playing) pushFeed(`${nm} left`); }
+  for (const [id, nm] of [...knownHumans]) if (!keep.has(id)){ knownHumans.delete(id); if (playing) pushFeed(`❌ ${nm} disconnected`); }
   for (const key of [...remotes.keys()]) if (!keep.has(key)){
     remotes.delete(key);
     for (const [ck, c] of contacts) if (c.a.id === key || c.b.id === key) contacts.delete(ck);
@@ -2049,6 +2104,7 @@ function hostId(){
   const pick = withHidden => {
     let best = playing && (withHidden || !document.hidden) ? {id: net.id, j: myJoin} : null;
     for (const [id, rec] of records){
+      if (isStale(rec)) continue;
       if (!withHidden && rec.hid === 1) continue;     // someone who switched away (WhatsApp, another tab) cannot run the sky
       const j = num(rec.j, 9e15);
       if (!best || j < best.j || (j === best.j && id < best.id)) best = {id, j};
@@ -2153,7 +2209,7 @@ function showResults(m){
 
 // publishing my record
 function myRecord(){
-  const rec = {v:5, n: me.name, j: myJoin, d: encD(me.d), hid: document.hidden ? 1 : 0};
+  const rec = {v:5, n: me.name, j: myJoin, d: encD(me.d), hid: document.hidden ? 1 : 0, ts: Math.round(netNow())};
   if (playing) rec.k = kiteRec(me);
   if (isHost()){ rec.b = bots.map(b => ({n: b.name, d: encD(b.d), k: kiteRec(b)})); rec.m = hostM; }
   return rec;
@@ -2222,7 +2278,8 @@ try { saved = JSON.parse(localStorage.getItem("dorjung5") || localStorage.getIte
 me.d = Array.isArray(saved.d) ? decD(saved.d) : {...DEF_D, c1: Number.isInteger(saved.c) ? clamp(saved.c, 0, 12) : Math.floor(Math.random()*12), pt: Number.isInteger(saved.p) ? clamp(saved.p, 0, 6) : 0};
 if (typeof saved.n === "string") $("name").value = cleanName(saved.n);
 if (SKIES[saved.sky]) localSky = saved.sky;
-function saveProfile(){ try { localStorage.setItem("dorjung5", JSON.stringify({n: $("name").value.trim(), d: encD(me.d), sky: localSky})); } catch(e) {} }
+if (typeof saved.map === "string" && MAPS[saved.map]) localMap = saved.map;
+function saveProfile(){ try { localStorage.setItem("dorjung5", JSON.stringify({n: $("name").value.trim(), d: encD(me.d), sky: localSky, map: localMap})); } catch(e) {} }
 
 // ---------- previews ----------
 function withCtx(g, fn){ const real = ctx; ctx = g; try { fn(); } finally { ctx = real; } }
@@ -2270,18 +2327,18 @@ $("makerX").addEventListener("click", closeMaker);
 
 // ---------- welcome + tutorial ----------
 const TUT = {
-  en: ["<b>Fly:</b> hold <b>↑</b> (the Udao button). Use the <b>+ −</b> buttons, <b>[ ]</b> or the mouse wheel to zoom. Steer with <b>← →</b>. Let go and the kite hovers. A quick tap is a <b>tunka</b>.",
+  en: ["<b>Fly:</b> hold <b>↑</b> (the Udao button). Use the <b>+ −</b> buttons, <b>[ ]</b> or the mouse wheel to zoom. Steer with <b>← →</b>. Let go and the kite sinks to the ground. A quick tap is a <b>tunka</b>.",
        "<b>Hook a pecha:</b> steer so your dor crosses a rival's. Yellow circles on their line show good chances. When a <span class='ring' style='border-color:#22C55E'></span> ring appears, you are hooked.",
        "<b>Sweep your dor across theirs.</b> Relative movement, crossing angle and line tension decide who frays. Dheel (Space) gives line, Khainch (↓) bites harder but wears you faster.",
        "<b>Combine moves:</b> hold <b>Udao + Dheel</b> to run the kite away on a free line, or <b>Udao + Khainch</b> to drive it back hard. You can hold them together during a pecha.",
-       "<b>Jhatka:</b> tap Udao (↑) during a pecha to jerk the line and saw harder for a moment.",
+       "<b>Only Khainch or Dheel cut.</b> Udao alone cannot cut: hook with it and you must switch to Khainch or Dheel.",
        "<span class='ring' style='border-color:#22C55E'></span> green means you are cutting. <span class='ring' style='border-color:#EF4444'></span> red means you are being cut, so change your move. The card at the top shows both lines wearing down.",
        "<b>Lapetna:</b> sweep your line through a falling cut kite to loot it for +2."],
-  ur: ["<b>Udao:</b> <b>↑</b> dabaye rakhein (ya Udao button). <b>← →</b> se patang ka rukh modein. Chor dein to patang hawa mein theher jati hai. Jaldi se tap karna <b>tunka</b> hai.",
+  ur: ["<b>Udao:</b> <b>↑</b> dabaye rakhein (ya Udao button). <b>← →</b> se patang ka rukh modein. Chor dein to patang neeche zameen par gir jati hai. Jaldi se tap karna <b>tunka</b> hai.",
        "<b>Pecha lagayein:</b> apni dor ko samne wale ki dor ke upar se guzarein. Unki dor par peelay gol nishan achha mauqa dikhate hain. <span class='ring' style='border-color:#22C55E'></span> ring aaye to pecha lag gaya.",
        "<b>Unke upar hain? Dheel dein</b> (Space). <b>Unke neeche hain? Khainch karein</b> (↓). Sirf harkat karti dor kaatti hai, ruki hui dor haar jati hai.",
        "<b>Moves jorein:</b> <b>Udao + Dheel</b> se patang dheel par door jati hai, <b>Udao + Khainch</b> se zor se wapas aati hai. Pecha mein sab ek saath daba sakte hain.",
-       "<b>Jhatka:</b> pecha ke dauran Udao (↑) tap karein, dor ko jhatka lagega aur kuch der zor se kategi.",
+       "<b>Sirf Khainch ya Dheel se dor kaatti hai.</b> Udao se nahi kat sakti, pecha lage to Khainch ya Dheel karein.",
        "<span class='ring' style='border-color:#22C55E'></span> hara matlab aap kaat rahe hain. <span class='ring' style='border-color:#EF4444'></span> laal matlab aapki dor kat rahi hai, chaal badlein. Upar wale card mein dono dor ka ghisna nazar aata hai.",
        "<b>Lapetna:</b> kati hui patang ko apni dor se pakad kar loot lein, +2 points."]};
 function showTut(lang){
@@ -2358,7 +2415,7 @@ const OWNER_HASH = "3873d8af0aebd6d7ac01a21575aca95c6a0727ba29e47602ccd163e4a0d3
 let coins = 0, owned = new Set(), isOwner = false, shopTab = "ky", shopMsg = "";
 try { coins = int(Number(localStorage.getItem("dj-coins")), 0, 0, 1e9); owned = new Set(JSON.parse(localStorage.getItem("dj-own") || "[]")); isOwner = localStorage.getItem("dj-owner") === OWNER_HASH; } catch(e) {}
 const SHOP = {
-  ky:{label:"Kites", list:KTYPES, field:"ky", def:1, art:"🪁", stats:[["Power","th",1.5],["Turn","turn",1.5],["Size","s",1.6]]},
+  ky:{label:"Kites", list:KTYPES, field:"ky", def:1, art:"🪁", stats:[["Power","th",1.5],["Turn","turn",1.5],["Size","s",1.9]]},
   tq:{label:"Dor", list:TQ, field:"tq", def:0, art:"🧵", stats:[["Cut","cut",2],["Tough","tough",2]]},
   rl:{label:"Charkhi", list:REELS, field:"rl", def:0, art:"", stats:[["Reel","reel",1.8],["Grip","grip",2.2],["Dheel","give",1.8]]}};
 const saveShop = () => { try { localStorage.setItem("dj-coins", String(coins)); localStorage.setItem("dj-own", JSON.stringify([...owned])); } catch(e) {} };
@@ -2377,7 +2434,7 @@ function renderShop(){
     else if (ok) btn = `<button class="btn go" data-act="equip" data-cat="${shopTab}" data-i="${i}">Equip${it.paid ? " (owner)" : ""}</button>`;
     else if (it.paid) btn = `<button class="btn" disabled>🔒 ${it.paid} · coming soon</button>`;
     else btn = `<button class="btn go" data-act="buy" data-cat="${shopTab}" data-i="${i}" ${coins < it.price ? "disabled" : ""}>Buy · 🪙 ${it.price}</button>`;
-    const art = shopTab === "rl" ? `<span class="reel" style="--c:${it.c}"></span>` : T.art;
+    const art = shopTab === "rl" ? `<span class="reel" style="--c:${it.c}"></span>` : (it.img ? "🖼️" : T.art);
     return `<article class="scard${eq ? " eq" : ""}${it.paid ? " pd" : ""}">${it.paid ? '<span class="ptag">PAID</span>' : ""}<div class="sart">${art}</div><h3>${it.n}</h3><p>${it.note}</p>${bars(it)}${btn}</article>`;
   }).join("");
   $("shopPage").innerHTML = `<div class="pg"><div class="pgtop"><button class="btn" type="button" data-act="close">← Back</button><span class="scoin">🪙 ${coins}</span></div>
@@ -2413,6 +2470,13 @@ $("tutDone").addEventListener("click", () => $("tutDlg").hidden = true); $("tutX
 // ---------- home ----------
 for (const [id, opts] of [["skySel", true], ["matchSky", false]])
   for (const k in SKIES){ const o = document.createElement("option"); o.value = k; o.textContent = (opts ? "Sky: " : "") + SKIES[k].n; $(id).appendChild(o); }
+for (const k in MAPS){ const o = document.createElement("option"); o.value = k; o.textContent = "Map: " + MAPS[k].n; $("mapSel").appendChild(o); }
+try { const g0 = localStorage.getItem("dj-gfx"); if (g0 === "high" || g0 === "low" || g0 === "auto") gfx = g0; } catch(e) {}
+function applyGfx(){ qual = gfx === "low" ? 0.7 : 1; slowAcc = 0.016; slowSince = 0; resize(); }
+$("gfxSel").value = gfx; applyGfx();
+$("gfxSel").addEventListener("change", () => { gfx = $("gfxSel").value; try { localStorage.setItem("dj-gfx", gfx); } catch(e) {} applyGfx(); });
+$("mapSel").value = localMap;
+$("mapSel").addEventListener("change", () => { localMap = $("mapSel").value; saveProfile(); });
 $("skySel").value = localSky;
 $("skySel").addEventListener("change", () => { localSky = $("skySel").value; if (!net) hostM.sky = localSky; saveProfile(); });
 hostM.sky = localSky;
@@ -2444,6 +2508,7 @@ async function startGame(kind, code, modeId){
   if (busy) return;
   sfx.init();
   if (matchMedia("(pointer: coarse)").matches) goFull();
+  if (kind !== "practice" && !$("name").value.trim()){ const nm = $("name"); setNote("Type your name first, then join. Others will see it."); nm.focus(); nm.classList.add("need"); setTimeout(() => nm.classList.remove("need"), 1500); return; }
   me.name = cleanName($("name").value || "Player " + Math.floor(Math.random()*90 + 10));
   saveProfile();
   let n = null;
@@ -2458,7 +2523,7 @@ async function startGame(kind, code, modeId){
     }
     setBusy(false);
   }
-  net = n; records.clear(); remotes.clear(); contacts.clear(); knownHumans.clear();
+  net = n; records.clear(); remotes.clear(); contacts.clear(); knownHumans.clear(); muteJoinUntil = performance.now() + 2500;
   for (const b of bots) b.id = "x";
   bots = []; lastHostM = null; wasHost = true;
   myJoin = netNow();
@@ -2633,12 +2698,17 @@ function updatePcard(){
   $("pc-th").style.width = (clamp(P.theirWear, 0, 1)*100).toFixed(0) + "%";
 }
 function frame(now){
-  const rawDt = Math.min(0.05, (now - last)/1000); last = now;
+  const realDt = (now - last)/1000, rawDt = Math.min(0.05, realDt); last = now;
+  if (gfx === "auto" && playing && realDt < 0.12){   // only a long, steady slowdown (under about 20 fps for 4 seconds) lowers the resolution, and only a little
+    slowAcc = slowAcc*0.97 + realDt*0.03;
+    if (slowAcc < 0.05) slowSince = 0; else if (!slowSince) slowSince = now;
+    if (slowSince && now - slowSince > 4000 && qual > 0.75 && now - qualAt > 12000){ qual = 0.75; qualAt = now; slowSince = 0; slowAcc = 0.016; resize(); }
+  }
   let dt = rawDt; if (slow > 0){ slow -= rawDt; dt = rawDt*0.4; }
   const m = viewMatch();
   skyNow = playing ? m.sky : localSky;
   if (playing && envTip !== skyNow){ envTip = skyNow; pushFeed(envNow().tip); } else if (!playing) envTip = "";
-  if (roofSky !== skyNow) buildRoofs(skyNow);
+  if (roofSky !== skyNow + "|" + localMap) buildRoofs(skyNow);
   const wind = windAt(netNow(), skyNow);
   updateCamera(dt);
   if (playing){ const hw = toWorld(hand.x, hand.y - 18*hand.u); me.hx = hw[0]; me.hy = hw[1]; }
@@ -2705,12 +2775,16 @@ function frame(now){
     ctx.restore();
   }
   ctx.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.ox,dpr*view.oy);
-  if (roofLayer) ctx.drawImage(roofLayer, RL.x, RL.y, RL.w, RL.h);
+  if (roofLayer){   // draw only the part of the roof bitmap that is on screen
+    const vx0 = Math.max(RL.x, -view.ox/view.s), vx1 = Math.min(RL.x + RL.w, (cw - view.ox)/view.s);
+    if (vx1 > vx0){ const k = roofLayer.width/RL.w; ctx.drawImage(roofLayer, (vx0 - RL.x)*k, 0, (vx1 - vx0)*k, roofLayer.height, vx0, RL.y, vx1 - vx0, RL.h); }
+  }
   ctx.setTransform(dpr*view.s,0,0,dpr*view.s,dpr*view.ox,dpr*view.oy);
   drawLights(now);
   const live = flying(), others = [...bots, ...remotes.values()];
   const far = skyNow === "fog" ? 0.7 : 1;
-  for (const k of others) drawFlier(k.ox, ROOF + 32, k.d, k.ox + 4, HAND_Y);
+  const vl = -view.ox/view.s - 120, vr = (cw - view.ox)/view.s + 120, vb = (ch - view.oy)/view.s;
+  if (view.s > 0.12) for (const k of others) if (k.ox > vl && k.ox < vr) drawFlier(k.ox, ROOF + 32, k.d, k.ox + 4, HAND_Y);
   for (const k of live) if (k !== me){ const va = visOf(k); if (va < 1){ ctx.save(); ctx.globalAlpha = Math.max(.12, va); drawThread(k, wind); ctx.restore(); } else drawThread(k, wind); }
   for (let i = cuts.length - 1; i >= 0; i--){
     const c = cuts[i]; c.t += dt; if (c.t > 2.4){ cuts.splice(i,1); continue; }
@@ -2732,7 +2806,7 @@ function frame(now){
     }
   }
   for (const k of fallers) drawFalling(k, wind);
-  for (const k of live) if (k !== me) drawKite(k, far);
+  for (const k of live) if (k !== me && k.x > vl - 200 && k.x < vr + 200) drawKite(k, far);
   if (playing && me.st === "f"){ drawMyThread(wind); drawKite(me); }
   for (const c of contacts.values()){
     if (c.last > 0.05) continue;
@@ -2778,7 +2852,8 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 setInterval(() => { updateHud(); setStatus(); }, 1000);
-setInterval(() => { if (net && playing) publish(true); }, 1500);   // keeps you in the room even when this tab is in the background
+setInterval(() => { if (net) publish(true); }, 1500);
+setInterval(() => { if (!net) return; let dirty = false; for (const [id, rec] of records){ if (isStale(rec)){ dirty = true; if (netNow() - rec.ts > 40000){ records.delete(id); if (net.purge) net.purge(id); } } } if (dirty) syncRemotes(); }, 3000);   // keeps you in the room even when this tab is in the background
 document.addEventListener("visibilitychange", () => { if (net && playing){ manageBots(); publish(true); } });
 addEventListener("resize", resize);
 new ResizeObserver(resize).observe($("stage"));
