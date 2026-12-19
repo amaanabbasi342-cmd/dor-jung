@@ -632,7 +632,11 @@ const KTYPES = [
   {n:"Sultan", s:1.5, turn:1.2, th:1.4, note:"king of the sky", paid:"Rs 349"},
   {n:"Photo Kite 1", s:1.75, turn:.8, th:1.25, note:"a big kite with your own photo", paid:"Rs 299", img:"kites/photo1.png"},
   {n:"Photo Kite 2", s:1.75, turn:.8, th:1.25, note:"a big kite with your own photo", paid:"Rs 299", img:"kites/photo2.png"},
-  {n:"Photo Kite 3", s:1.9, turn:.75, th:1.3, note:"the biggest photo kite", paid:"Rs 399", img:"kites/photo3.png"}];
+  {n:"Photo Kite 3", s:1.9, turn:.75, th:1.3, note:"the biggest photo kite", paid:"Rs 399", img:"kites/photo3.png"},
+  {n:"Tukkal", s:1.05, turn:1.35, th:.9, note:"wide, light, no tail, quick in a breeze", price:250, sv:1},
+  {n:"Dil Patang", s:1.12, turn:1, th:1.05, note:"a heart-shaped show kite", price:400, sv:4},
+  {n:"Jet", s:1.2, turn:1.4, th:1.15, note:"a delta wing, built for speed", price:700, sv:2},
+  {n:"Chil", s:1.35, turn:1.15, th:1.3, note:"a hawk with wings spread", paid:"Rs 199", sv:3}];
 // photo kites load a picture from the kites/ folder; without the file they show a cartoon face
 const KIMG = {};
 function kimg(src){ let e = KIMG[src]; if (!e){ e = KIMG[src] = {ok:false, img:new Image()}; e.img.onload = () => { e.ok = true; }; e.img.onerror = () => { e.bad = true; }; e.img.src = src; } return e.ok ? e.img : null; }
@@ -1407,8 +1411,14 @@ function drawKite(k, alpha=1, label=true, at){
   ctx.rotate(k.ang + Math.sin(k.flut*30)*0.05*Math.min(1, (k.wear || 0)*2));
   const loose = k.md === 3 || k.md === 0, fl = k.pull ? 0.015 : loose ? 0.07 : 0.04;
   ctx.transform(1 - fl*Math.abs(Math.sin(k.flut*13)), 0, (k.pull ? 0.01 : 0.05)*Math.sin(k.flut*9), 1, 0, 0);
-  const T = -40, B = 34, R = 34, MY = -6;
-  const shape = () => { ctx.beginPath(); ctx.moveTo(0,T); ctx.quadraticCurveTo(R*.55, MY-12, R, MY); ctx.lineTo(0,B); ctx.lineTo(-R, MY); ctx.quadraticCurveTo(-R*.55, MY-12, 0, T); ctx.closePath(); };
+  const sv = (KTYPES[k.d.ky] || KTYPES[1]).sv || 0;
+  const T = sv === 1 ? -32 : -40, B = sv === 1 ? 30 : 34, R = sv === 1 ? 44 : sv === 2 ? 40 : sv === 3 ? 42 : 34, MY = sv === 1 ? -4 : sv === 2 ? 10 : -6;
+  const shape = () => { ctx.beginPath();
+    if (sv === 2){ ctx.moveTo(0, T); ctx.lineTo(R, B - 6); ctx.lineTo(R*.3, B - 12); ctx.lineTo(0, B); ctx.lineTo(-R*.3, B - 12); ctx.lineTo(-R, B - 6); }   // jet: delta wing
+    else if (sv === 3){ ctx.moveTo(0, T); ctx.quadraticCurveTo(R*.35, T + 2, R*.8, MY - 14); ctx.quadraticCurveTo(R*1.1, MY - 4, R, MY + 6); ctx.quadraticCurveTo(R*.6, MY + 4, R*.3, B - 14); ctx.lineTo(R*.14, B); ctx.lineTo(0, B - 8); ctx.lineTo(-R*.14, B); ctx.lineTo(-R*.3, B - 14); ctx.quadraticCurveTo(-R*.6, MY + 4, -R, MY + 6); ctx.quadraticCurveTo(-R*1.1, MY - 4, -R*.8, MY - 14); ctx.quadraticCurveTo(-R*.35, T + 2, 0, T); }   // chil: hawk
+    else if (sv === 4){ ctx.moveTo(0, B); ctx.bezierCurveTo(-R*1.5, MY + 8, -R*1.1, T - 6, 0, T + 16); ctx.bezierCurveTo(R*1.1, T - 6, R*1.5, MY + 8, 0, B); }   // dil: heart
+    else { ctx.moveTo(0,T); ctx.quadraticCurveTo(R*.55, MY-12, R, MY); ctx.lineTo(0,B); ctx.lineTo(-R, MY); ctx.quadraticCurveTo(-R*.55, MY-12, 0, T); }
+    ctx.closePath(); };
   const tw = Math.sin(k.flut*11)*(k.pull ? 2 : 5);
   ctx.fillStyle = PAL[k.d.tl]; ctx.globalAlpha = alpha*.95;
   ctx.beginPath(); ctx.moveTo(-5, B-3); ctx.lineTo(5, B-3); ctx.lineTo(12+tw, B+16); ctx.lineTo(-12+tw, B+16); ctx.closePath(); ctx.fill();
@@ -1451,10 +1461,12 @@ function drawKite(k, alpha=1, label=true, at){
   for (const [c, w] of [["rgba(92,64,30,.55)", 3.4], ["#D9B77A", 1.8]]){
     ctx.strokeStyle = c; ctx.lineWidth = w;
     ctx.beginPath(); ctx.moveTo(0, T+1); ctx.lineTo(0, B-1); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-R+1, MY); ctx.quadraticCurveTo(0, MY-26, R-1, MY); ctx.stroke();
+    if (sv === 0 || sv === 1){ ctx.beginPath(); ctx.moveTo(-R+1, MY); ctx.quadraticCurveTo(0, MY-26, R-1, MY); ctx.stroke(); }
+    else if (sv === 3){ ctx.beginPath(); ctx.moveTo(-R*.95, MY + 4); ctx.quadraticCurveTo(0, MY - 14, R*.95, MY + 4); ctx.stroke(); }
   }
   ctx.fillStyle = "rgba(43,26,18,.8)";
   ctx.beginPath(); ctx.arc(0, -14, 1.8, 0, Math.PI*2); ctx.arc(0, 16, 1.8, 0, Math.PI*2); ctx.fill();
+  if (sv === 3){ ctx.fillStyle = "#FACC15"; ctx.beginPath(); ctx.moveTo(-3, T + 4); ctx.lineTo(0, T - 3); ctx.lineTo(3, T + 4); ctx.fill(); ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(-2.6, T + 9, 1.3, 0, Math.PI*2); ctx.arc(2.6, T + 9, 1.3, 0, Math.PI*2); ctx.fill(); }   // hawk beak and eyes
   if (k.d.ky === 2){ ctx.fillStyle = "#FACC15"; ctx.strokeStyle = "rgba(43,26,18,.7)"; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-9, T+17); ctx.lineTo(-9, T+8); ctx.lineTo(-4.5, T+13); ctx.lineTo(0, T+5); ctx.lineTo(4.5, T+13); ctx.lineTo(9, T+8); ctx.lineTo(9, T+17); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   ctx.restore();
   if (label){
